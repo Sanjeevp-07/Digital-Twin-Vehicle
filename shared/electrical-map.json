@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "description": "12V Electrical Map: Battery, Alternator, Starter, Fuses, Relays, Loads and Wiring Edges",
+  "nodes": [
+    { "id": "battery_12v", "label": "12V AGM Battery (72Ah)", "type": "source" },
+    { "id": "alternator", "label": "Alternator (140A)", "type": "source" },
+    { "id": "fuse_box", "label": "Engine Bay PDC / Fuse Box", "type": "distribution" },
+    { "id": "starter", "label": "Starter Motor", "type": "load" },
+    { "id": "ecu", "label": "Engine & Body ECU", "type": "load" },
+    { "id": "fuel_pump", "label": "Fuel Lift Pump", "type": "load" },
+    { "id": "glow_plugs", "label": "Diesel Glow Plugs (4x)", "type": "load" },
+    { "id": "cooling_fan", "label": "Radiator Cooling Fan", "type": "load" },
+    { "id": "ac_clutch", "label": "A/C Compressor Clutch", "type": "load" },
+    { "id": "headlamps", "label": "LED Headlamps", "type": "load" },
+    { "id": "horn", "label": "Dual-Tone Horn", "type": "load" },
+    { "id": "blower", "label": "Cabin HVAC Blower", "type": "load" }
+  ],
+  "fuses": [
+    { "id": "main_80a", "label": "Main Bus Fuse", "ratingA": 80 },
+    { "id": "ecu_15a", "label": "ECU Main Fuse", "ratingA": 15 },
+    { "id": "fuel_pump_20a", "label": "Fuel Pump Fuse", "ratingA": 20 },
+    { "id": "glow_plug_60a", "label": "Glow Plug Fuse", "ratingA": 60 },
+    { "id": "cooling_fan_40a", "label": "Cooling Fan Fuse", "ratingA": 40 },
+    { "id": "ac_clutch_15a", "label": "A/C Clutch Fuse", "ratingA": 15 },
+    { "id": "headlamp_20a", "label": "Headlamp Fuse", "ratingA": 20 },
+    { "id": "horn_15a", "label": "Horn Fuse", "ratingA": 15 },
+    { "id": "blower_30a", "label": "HVAC Blower Fuse", "ratingA": 30 }
+  ],
+  "relays": [
+    { "id": "main_ecu", "label": "Main ECU Relay", "fuseId": "ecu_15a", "loadId": "ecu", "coilCurrentA": 0.18, "loadCurrentA": 6.5 },
+    { "id": "starter", "label": "Starter Solenoid Relay", "fuseId": "main_80a", "loadId": "starter", "coilCurrentA": 0.25, "loadCurrentA": 260.0 },
+    { "id": "fuel_pump", "label": "Fuel Lift Pump Relay", "fuseId": "fuel_pump_20a", "loadId": "fuel_pump", "coilCurrentA": 0.16, "loadCurrentA": 8.5 },
+    { "id": "glow_plug", "label": "Glow Plug Relay", "fuseId": "glow_plug_60a", "loadId": "glow_plugs", "coilCurrentA": 0.22, "loadCurrentA": 48.0 },
+    { "id": "cooling_fan_low", "label": "Cooling Fan Low Relay", "fuseId": "cooling_fan_40a", "loadId": "cooling_fan", "coilCurrentA": 0.18, "loadCurrentA": 14.0 },
+    { "id": "cooling_fan_high", "label": "Cooling Fan High Relay", "fuseId": "cooling_fan_40a", "loadId": "cooling_fan", "coilCurrentA": 0.20, "loadCurrentA": 26.0 },
+    { "id": "ac_clutch", "label": "A/C Clutch Relay", "fuseId": "ac_clutch_15a", "loadId": "ac_clutch", "coilCurrentA": 0.15, "loadCurrentA": 4.2 },
+    { "id": "headlamp", "label": "Headlamp Relay", "fuseId": "headlamp_20a", "loadId": "headlamps", "coilCurrentA": 0.15, "loadCurrentA": 9.0 },
+    { "id": "horn", "label": "Horn Relay", "fuseId": "horn_15a", "loadId": "horn", "coilCurrentA": 0.15, "loadCurrentA": 6.0 },
+    { "id": "blower", "label": "HVAC Blower Relay", "fuseId": "blower_30a", "loadId": "blower", "coilCurrentA": 0.16, "loadCurrentA": 11.5 }
+  ],
+  "edges": [
+    { "id": "e_batt_pdc", "from": "battery_12v", "to": "fuse_box", "medium": "dc_12v", "svgPathId": "wire-batt-pdc" },
+    { "id": "e_alt_batt", "from": "alternator", "to": "battery_12v", "medium": "dc_charge", "svgPathId": "wire-alt-batt" },
+    { "id": "e_pdc_starter", "from": "fuse_box", "to": "starter", "medium": "dc_high_current", "svgPathId": "wire-pdc-starter" },
+    { "id": "e_pdc_ecu", "from": "fuse_box", "to": "ecu", "medium": "dc_12v", "svgPathId": "wire-pdc-ecu" },
+    { "id": "e_pdc_pump", "from": "fuse_box", "to": "fuel_pump", "medium": "dc_12v", "svgPathId": "wire-pdc-pump" },
+    { "id": "e_pdc_glow", "from": "fuse_box", "to": "glow_plugs", "medium": "dc_high_current", "svgPathId": "wire-pdc-glow" },
+    { "id": "e_pdc_fan", "from": "fuse_box", "to": "cooling_fan", "medium": "dc_12v", "svgPathId": "wire-pdc-fan" },
+    { "id": "e_pdc_ac", "from": "fuse_box", "to": "ac_clutch", "medium": "dc_12v", "svgPathId": "wire-pdc-ac" },
+    { "id": "e_pdc_lights", "from": "fuse_box", "to": "headlamps", "medium": "dc_12v", "svgPathId": "wire-pdc-lights" }
+  ]
+}

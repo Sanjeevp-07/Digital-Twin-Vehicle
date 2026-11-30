@@ -1,0 +1,29 @@
+{
+  "defaultLocale": "en",
+  "locales": {
+    "en": {
+      "appTitle": "SCORPIO-N SIMULATOR",
+      "twinTitle": "DIGITAL TWIN OBSERVATORY",
+      "simBadge": "Simulated telemetry",
+      "startEngine": "START ENGINE",
+      "stopEngine": "STOP ENGINE",
+      "engineRunning": "ENGINE RUNNING",
+      "kioskOn": "KIOSK ON",
+      "kioskOff": "KIOSK MODE",
+      "autoOrbit": "AUTO ORBIT",
+      "resetClean": "RESET STATE"
+    },
+    "hi": {
+      "appTitle": "स्कॉर्पियो-एन सिम्युलेटर",
+      "twinTitle": "डिजिटल ट्विन वेधशाला",
+      "simBadge": "सिम्युलेटेड टेलीमेट्री",
+      "startEngine": "इंजन चालू करें",
+      "stopEngine": "इंजन बंद करें",
+      "engineRunning": "इंजन चालू है",
+      "kioskOn": "कियोस्क चालू",
+      "kioskOff": "कियोस्क मोड",
+      "autoOrbit": "ऑटो ऑर्बिट",
+      "resetClean": "रीसेट करें"
+    }
+  }
+}

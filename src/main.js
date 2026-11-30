@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PhysicsSimulator } from './physics.js';
 import { EngineAudioSystem } from './audio.js';
 import { EngineModel } from './engine.js';
@@ -7,6 +8,8 @@ import { FluidSystems } from './fluids.js';
 import { CarModel } from './car.js';
 import { UIController } from './ui.js';
 import { VehicleTelematicsGateway } from './telematics.js';
+import { resolveContractNodes } from './vehicle/scorpio-n-loader.js';
+import { FlowEngine3D } from './flow/flow-engine-3d.js';
 
 class App {
   constructor() {
@@ -16,69 +19,73 @@ class App {
     // Scene & Camera
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x06080e);
-    this.scene.fog = new THREE.FogExp2(0x06080e, 0.06);
+    this.scene.fog = new THREE.FogExp2(0x06080e, 0.045);
 
-    this.camera = new THREE.PerspectiveCamera(
-      45,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    this.camera.position.set(3.8, 2.2, 4.5);
+    this.camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    this.camera.position.set(4.3, 2.4, 4.7);
 
     // Renderer
-    this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.container.appendChild(this.renderer.domElement);
 
+    // Studio HDRI Environment Map for realistic PBR paint & glass reflections
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
     // Controls
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.06;
-    this.controls.maxPolarAngle = Math.PI / 2 - 0.02; // Don't go below floor
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.02;
     this.controls.minDistance = 0.5;
-    this.controls.maxDistance = 15;
-    this.controls.target.set(0, 0.35, 0);
+    this.controls.maxDistance = 16;
+    this.controls.target.set(0, 0.72, 0);
 
-    // Camera Rig for Smooth Preset Transitions
     this.cameraRig = {
       targetPos: this.camera.position.clone(),
-      targetLookAt: new THREE.Vector3(0, 0.35, 0),
+      targetLookAt: new THREE.Vector3(0, 0.72, 0),
       isTransitioning: false,
-      setPreset: (name) => this.setCameraPreset(name)
+      setPreset: (name) => this.setCameraPreset(name),
+      setAutoOrbit: (enabled) => {
+        this.controls.autoRotate = Boolean(enabled);
+        this.controls.autoRotateSpeed = 1.6;
+      }
     };
 
-    // Build Environment & Lighting
+    // Environment & Ground Scenes (Showroom + Off-Road terrain patches)
     this.initLighting();
-    this.initFloorGrid();
+    this.initEnvironmentScenes();
 
-    // Instantiate Subsystems
+    // Subsystems
     this.physics = new PhysicsSimulator();
     this.audio = new EngineAudioSystem();
+    this.physics.onRelayClick = (rc) => this.audio.playRelayClick(rc.type);
     this.car = new CarModel(this.scene);
     this.engine = new EngineModel(this.scene);
     this.fluids = new FluidSystems(this.scene);
+    this.flowEngine3d = new FlowEngine3D(this.scene);
 
-    // Exhaust Smoke & Backfire Particles
+    // Verify full Section 9.2 contract across car + engine + fluids
+    const fullContract = resolveContractNodes(this.car.group, [this.engine.group, this.fluids.group]);
+    this.contractStatus = fullContract;
+
     this.initExhaustParticles();
 
-    // UI Coordinator
     this.ui = new UIController(
       this.physics,
       this.car,
       this.engine,
       this.fluids,
       this.audio,
-      this.cameraRig
+      this.cameraRig,
+      this.flowEngine3d
     );
 
-    // IoT Connected Vehicle Telematics Gateway
     this.telematics = new VehicleTelematicsGateway(
       this.physics,
       this.car,
@@ -87,88 +94,154 @@ class App {
       this.ui
     );
 
-    // Window Resize
-    window.addEventListener('resize', () => this.onResize());
+    // Performance & Latency Overlay (F3 toggle)
+    this.perfOverlay = document.getElementById('perf-overlay');
+    this.perfVisible = false;
+    this.fpsAccum = 0;
+    this.fpsFrames = 0;
+    this.currentFps = 60;
+    this._benchFrames = 0;
+    this._benchAccumMs = 0;
+    this._benchDone = false;
 
-    // Start Animation Loop
+    // Dismiss startup splash smoothly once scene & subsystems mount
+    const loadBar = document.getElementById('sim-load-bar');
+    const loadScreen = document.getElementById('sim-loading-screen');
+    if (loadBar) loadBar.style.width = '100%';
+    if (loadScreen) {
+      setTimeout(() => {
+        loadScreen.style.opacity = '0';
+        setTimeout(() => { loadScreen.style.display = 'none'; }, 350);
+      }, 150);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F3') {
+        e.preventDefault();
+        this.perfVisible = !this.perfVisible;
+        if (this.perfOverlay) this.perfOverlay.style.display = this.perfVisible ? 'block' : 'none';
+      }
+    });
+
+    window.addEventListener('resize', () => this.onResize());
     this.animate();
   }
 
   initLighting() {
-    // Ambient / Hemisphere Light
-    const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.6);
+    const hemiLight = new THREE.HemisphereLight(0x38bdf8, 0x0f172a, 0.65);
     this.scene.add(hemiLight);
 
-    // Main Key Light (Cool white/cyan directional light)
     this.keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.8);
     this.keyLight.position.set(5, 8, 5);
     this.scene.add(this.keyLight);
 
-    // Rim Fill Light 1 (Amber backlight from rear)
-    const rimAmber = new THREE.DirectionalLight(0xf59e0b, 1.2);
+    const rimAmber = new THREE.DirectionalLight(0xf59e0b, 1.0);
     rimAmber.position.set(-5, 4, -6);
     this.scene.add(rimAmber);
 
-    // Rim Fill Light 2 (Cyan backlight from front)
-    const rimCyan = new THREE.DirectionalLight(0x00e5ff, 1.0);
+    const rimCyan = new THREE.DirectionalLight(0x00e5ff, 0.9);
     rimCyan.position.set(4, 3, -4);
     this.scene.add(rimCyan);
 
-    // Engine Bay Spot Point Light
-    this.engineSpot = new THREE.PointLight(0x38bdf8, 1.2, 3.5);
-    this.engineSpot.position.set(0, 0.8, 0.85);
+    this.engineSpot = new THREE.PointLight(0x38bdf8, 1.4, 4.0);
+    this.engineSpot.position.set(0, 1.25, 1.15);
     this.scene.add(this.engineSpot);
   }
 
-  initFloorGrid() {
-    // Cyber-Engineering Floor Grid
-    const gridHelper = new THREE.GridHelper(30, 60, 0x00e5ff, 0x1e293b);
-    gridHelper.position.y = -0.05;
-    this.scene.add(gridHelper);
+  initEnvironmentScenes() {
+    // 1. Showroom Floor (Default 2H_NORMAL)
+    this.showroomGroup = new THREE.Group();
+    const gridHelper = new THREE.GridHelper(32, 64, 0x00e5ff, 0x1e293b);
+    gridHelper.position.y = -0.01;
+    this.showroomGroup.add(gridHelper);
 
-    // Circular Glow Disc under the car
-    const discGeo = new THREE.CircleGeometry(4.2, 64);
-    discGeo.rotateX(-Math.PI / 2);
-    const discMat = new THREE.MeshBasicMaterial({
-      color: 0x0284c7,
+    const floorGeo = new THREE.CircleGeometry(7.5, 64);
+    floorGeo.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x080d16,
+      metalness: 0.72,
+      roughness: 0.24,
       transparent: true,
-      opacity: 0.12
+      opacity: 0.86
     });
-    const floorDisc = new THREE.Mesh(discGeo, discMat);
-    floorDisc.position.y = -0.045;
-    this.scene.add(floorDisc);
+    const showroomFloor = new THREE.Mesh(floorGeo, floorMat);
+    showroomFloor.position.y = -0.015;
+    this.showroomGroup.add(showroomFloor);
+    this.scene.add(this.showroomGroup);
+
+    // 2. Off-Road Terrain Ground (switches color/surface for 4H_SNOW, 4L_MUD, 4L_SAND)
+    this.offroadGroup = new THREE.Group();
+    this.offroadGroup.visible = false;
+    const terrainFloorGeo = new THREE.CircleGeometry(14, 48);
+    terrainFloorGeo.rotateX(-Math.PI / 2);
+    this.matTerrainGround = new THREE.MeshStandardMaterial({
+      color: 0x3b2f24,
+      roughness: 0.94,
+      metalness: 0.04
+    });
+    const terrainFloor = new THREE.Mesh(terrainFloorGeo, this.matTerrainGround);
+    terrainFloor.position.y = -0.02;
+    this.offroadGroup.add(terrainFloor);
+
+    // Textured terrain patches
+    this.terrainPatches = [];
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2;
+      const rad = 2.6 + (i % 3) * 2.2;
+      const patch = new THREE.Mesh(
+        new THREE.CircleGeometry(0.65 + (i % 4) * 0.25, 16),
+        new THREE.MeshStandardMaterial({ color: 0x4b3b2c, roughness: 0.96 })
+      );
+      patch.rotation.x = -Math.PI / 2;
+      patch.position.set(Math.cos(ang) * rad, -0.012, Math.sin(ang) * rad);
+      this.offroadGroup.add(patch);
+      this.terrainPatches.push(patch);
+    }
+    this.scene.add(this.offroadGroup);
+  }
+
+  updateTerrainEnvironment(terrainMode) {
+    if (terrainMode === '2H_NORMAL') {
+      this.showroomGroup.visible = true;
+      this.offroadGroup.visible = false;
+      return;
+    }
+    this.showroomGroup.visible = false;
+    this.offroadGroup.visible = true;
+
+    let baseHex = 0x3b2f24;
+    let patchHex = 0x4b3b2c;
+    if (terrainMode === '4H_SNOW') {
+      baseHex = 0x64748b;
+      patchHex = 0xcbd5e1;
+    } else if (terrainMode === '4L_MUD') {
+      baseHex = 0x2c1e16;
+      patchHex = 0x4a3224;
+    } else if (terrainMode === '4L_SAND') {
+      baseHex = 0x7c5e34;
+      patchHex = 0xb58d52;
+    }
+    this.matTerrainGround.color.setHex(baseHex);
+    for (const p of this.terrainPatches) p.material.color.setHex(patchHex);
   }
 
   initExhaustParticles() {
     this.exhaustPuffs = [];
-    const puffCount = 30;
     const puffGeo = new THREE.SphereGeometry(0.04, 8, 8);
-    const puffMat = new THREE.MeshBasicMaterial({
-      color: 0x64748b,
-      transparent: true,
-      opacity: 0.0
-    });
-
-    for (let i = 0; i < puffCount; i++) {
+    const puffMat = new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.0 });
+    for (let i = 0; i < 30; i++) {
       const puff = new THREE.Mesh(puffGeo, puffMat.clone());
       puff.visible = false;
       this.scene.add(puff);
-      this.exhaustPuffs.push({
-        mesh: puff,
-        life: 0,
-        maxLife: 1.0,
-        velocity: new THREE.Vector3()
-      });
+      this.exhaustPuffs.push({ mesh: puff, life: 0, velocity: new THREE.Vector3() });
     }
   }
 
   spawnExhaustPuff(isBackfire = false) {
     const puffObj = this.exhaustPuffs.find(p => p.life <= 0);
     if (!puffObj) return;
-
-    // Pick left or right exhaust tip
-    const side = Math.random() > 0.5 ? -0.35 : 0.35;
-    puffObj.mesh.position.set(side, 0.16, -1.95);
+    const side = Math.random() > 0.5 ? -0.52 : 0.52;
+    puffObj.mesh.position.set(side, 0.41, -2.28);
     puffObj.life = 1.0;
     puffObj.mesh.visible = true;
 
@@ -188,22 +261,20 @@ class App {
   setCameraPreset(name) {
     this.cameraRig.isTransitioning = true;
     if (name === 'iso') {
-      this.cameraRig.targetPos.set(3.6, 2.2, 4.2);
-      this.cameraRig.targetLookAt.set(0, 0.35, 0);
+      this.cameraRig.targetPos.set(4.3, 2.4, 4.7);
+      this.cameraRig.targetLookAt.set(0, 0.72, 0);
     } else if (name === 'engine') {
-      // Zoom into engine bay
-      this.cameraRig.targetPos.set(1.1, 0.95, 1.75);
-      this.cameraRig.targetLookAt.set(0, 0.32, 0.85);
+      this.cameraRig.targetPos.set(1.25, 1.35, 2.15);
+      this.cameraRig.targetLookAt.set(0, 0.62, 1.15);
     } else if (name === 'fluids') {
-      // Focus on rear fuel tank & pump
-      this.cameraRig.targetPos.set(1.4, 0.85, -1.1);
-      this.cameraRig.targetLookAt.set(0.05, 0.28, -1.35);
+      this.cameraRig.targetPos.set(1.55, 1.05, -0.85);
+      this.cameraRig.targetLookAt.set(0.0, 0.42, -1.18);
     } else if (name === 'cockpit') {
-      this.cameraRig.targetPos.set(-0.32, 0.72, 0.05);
-      this.cameraRig.targetLookAt.set(-0.32, 0.55, 1.8);
+      this.cameraRig.targetPos.set(0.36, 1.18, 0.15);
+      this.cameraRig.targetLookAt.set(0.36, 0.95, 2.2);
     } else if (name === 'chassis') {
-      this.cameraRig.targetPos.set(2.8, 0.45, -0.6);
-      this.cameraRig.targetLookAt.set(0, 0.20, -0.2);
+      this.cameraRig.targetPos.set(3.2, 0.65, -0.4);
+      this.cameraRig.targetLookAt.set(0, 0.38, 0.0);
     }
   }
 
@@ -215,35 +286,25 @@ class App {
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    const dt = Math.min(this.clock.getDelta(), 0.05);
 
-    const dt = this.clock.getDelta();
-
-    // 1. Update Physics Engine
     this.physics.update(dt);
-
-    // 2. Update Web Audio Synthesizer
     this.audio.update(this.physics);
 
-    // 3. Update 3D Engine Kinematics & Visuals
     const exploded = this.ui.explodedFactor;
     this.engine.update(this.physics, exploded);
-
-    // 4. Update 3D Fluid Systems & Pumps
     this.fluids.update(this.physics, dt, exploded);
-
-    // 5. Update 3D Car & Running Gear
     this.car.update(this.physics, dt, exploded);
-
-    // 6. Update UI & Telemetry Plots
+    this.flowEngine3d.update(this.physics.latestV3Frame || this.physics, dt);
+    this.updateTerrainEnvironment(this.physics.terrainMode);
     this.ui.update(dt);
 
-    // 7. Exhaust Particles Update
     if (this.physics.running && Math.random() < (0.2 + (this.physics.rpm / this.physics.cfg.redlineRpm) * 0.6)) {
       const isBackfire = (this.physics.rpm > this.physics.cfg.redlineRpm - 150);
       this.spawnExhaustPuff(isBackfire);
     }
 
-    for (let p of this.exhaustPuffs) {
+    for (const p of this.exhaustPuffs) {
       if (p.life > 0) {
         p.life -= dt * 1.8;
         p.mesh.position.addScaledVector(p.velocity, dt);
@@ -253,7 +314,6 @@ class App {
       }
     }
 
-    // 8. Smooth Camera Preset Interpolation
     if (this.cameraRig.isTransitioning) {
       this.camera.position.lerp(this.cameraRig.targetPos, 0.08);
       this.controls.target.lerp(this.cameraRig.targetLookAt, 0.08);
@@ -262,14 +322,41 @@ class App {
       }
     }
 
-    // 9. Update OrbitControls & Render
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
+
+    // FPS & Budget Telemetry (F3) + Short Startup Benchmark Auto-Tier (Section 13)
+    const rawFrameMs = dt * 1000;
+    if (!this._benchDone && rawFrameMs > 1 && rawFrameMs < 100) {
+      this._benchFrames++;
+      this._benchAccumMs += rawFrameMs;
+      if (this._benchFrames >= 24) {
+        this._benchDone = true;
+        const avgMs = this._benchAccumMs / this._benchFrames;
+        const autoTier = avgMs <= 20 ? 'High' : avgMs <= 30 ? 'Medium' : 'Low';
+        this.flowEngine3d.setQualityTier(autoTier);
+        if (this.ui?.infotainment?.settings) {
+          this.ui.infotainment.settings.qualityTier = autoTier;
+        }
+        this.physics.log(`Performance benchmark (${avgMs.toFixed(1)} ms/frame) -> Quality tier: ${autoTier}`, 'highlight');
+      }
+    }
+
+    this.fpsAccum += dt;
+    this.fpsFrames++;
+    if (this.fpsAccum >= 0.5) {
+      this.currentFps = Math.round(this.fpsFrames / this.fpsAccum);
+      this.fpsAccum = 0;
+      this.fpsFrames = 0;
+      if (this.perfVisible && this.perfOverlay) {
+        const calls = this.renderer.info.render.calls;
+        const tier = this.flowEngine3d.qualityTier || 'Medium';
+        this.perfOverlay.innerText = `FPS: ${this.currentFps} | TIER: ${tier} | DRAW CALLS: ${calls}/400 | WORKER: ${this.physics.physicsStepMs.toFixed(2)} ms | SEQ: #${this.physics.seq}`;
+      }
+    }
   }
 }
 
-// Instantiate on window load
 window.addEventListener('DOMContentLoaded', () => {
   new App();
 });
-

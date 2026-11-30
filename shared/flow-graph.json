@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "description": "Single source of truth for 3D particle spline flows and 2D SVG schematic paths across Simulator and Digital Twin",
+  "qualityTiers": {
+    "Low": { "particlesPerEdge": 6, "maxTotalParticles": 160 },
+    "Medium": { "particlesPerEdge": 12, "maxTotalParticles": 320 },
+    "High": { "particlesPerEdge": 20, "maxTotalParticles": 540 }
+  },
+  "graphs": {
+    "fuel": {
+      "label": "Fuel Delivery & Return Circuit",
+      "nodes": [
+        { "id": "fuel_tank", "label": "57L Tank", "x2d": 32, "y2d": 55 },
+        { "id": "fuel_pump", "label": "Lift Pump", "x2d": 100, "y2d": 55 },
+        { "id": "fuel_filter", "label": "Filter/Water Sep", "x2d": 175, "y2d": 55 },
+        { "id": "fuel_rail", "label": "HP Common Rail", "x2d": 258, "y2d": 38 },
+        { "id": "injectors", "label": "Injectors 1-3-4-2", "x2d": 258, "y2d": 95 }
+      ],
+      "edges": [
+        {
+          "id": "fuel_lp_supply",
+          "from": "fuel_tank",
+          "to": "fuel_pump",
+          "medium": "fuel_lp",
+          "svgPathId": "svg-fuel-lp",
+          "points3d": [[-0.18, 0.42, -1.18], [0.24, 0.42, -1.18]]
+        },
+        {
+          "id": "fuel_filter_line",
+          "from": "fuel_pump",
+          "to": "fuel_filter",
+          "medium": "fuel_lp",
+          "svgPathId": "svg-fuel-filter",
+          "points3d": [[0.24, 0.48, -1.18], [0.20, 0.34, -0.55]]
+        },
+        {
+          "id": "fuel_hp_supply",
+          "from": "fuel_filter",
+          "to": "fuel_rail",
+          "medium": "fuel_hp",
+          "svgPathId": "svg-fuel-hp",
+          "points3d": [[0.20, 0.34, -0.55], [0.12, 0.38, 0.35], [-0.06, 0.78, 1.15]]
+        },
+        {
+          "id": "fuel_return_line",
+          "from": "fuel_rail",
+          "to": "fuel_tank",
+          "medium": "fuel_return",
+          "svgPathId": "svg-fuel-return",
+          "points3d": [[-0.06, 0.76, 0.95], [-0.14, 0.32, 0.0], [-0.18, 0.46, -1.18]]
+        }
+      ]
+    },
+    "air": {
+      "label": "Intake, Turbo, Intercooler, EGR & DPF Exhaust",
+      "nodes": [
+        { "id": "air_filter", "label": "Air Box", "x2d": 32, "y2d": 35 },
+        { "id": "turbo", "label": "Turbo", "x2d": 100, "y2d": 35 },
+        { "id": "intercooler", "label": "Intercooler", "x2d": 175, "y2d": 35 },
+        { "id": "engine", "label": "Cylinders", "x2d": 255, "y2d": 55 },
+        { "id": "dpf", "label": "DPF", "x2d": 175, "y2d": 95 },
+        { "id": "muffler", "label": "Exhaust", "x2d": 55, "y2d": 95 }
+      ],
+      "edges": [
+        {
+          "id": "air_intake",
+          "from": "air_filter",
+          "to": "turbo",
+          "medium": "air_ambient",
+          "svgPathId": "svg-air-intake",
+          "points3d": [[0.42, 0.78, 1.85], [0.28, 0.64, 1.15]]
+        },
+        {
+          "id": "air_boost_ic",
+          "from": "turbo",
+          "to": "intercooler",
+          "medium": "air_boost",
+          "svgPathId": "svg-air-boost",
+          "points3d": [[0.28, 0.64, 1.15], [0.18, 0.50, 1.75], [0.0, 0.44, 2.04]]
+        },
+        {
+          "id": "air_ic_manifold",
+          "from": "intercooler",
+          "to": "engine",
+          "medium": "air_cooled_boost",
+          "svgPathId": "svg-air-manifold",
+          "points3d": [[0.0, 0.44, 2.04], [-0.16, 0.68, 1.60], [-0.12, 0.76, 1.15]]
+        },
+        {
+          "id": "exhaust_dpf",
+          "from": "engine",
+          "to": "dpf",
+          "medium": "exhaust_hot",
+          "svgPathId": "svg-exh-dpf",
+          "points3d": [[0.24, 0.66, 1.15], [0.28, 0.56, 1.05], [0.28, 0.36, 0.25]]
+        },
+        {
+          "id": "exhaust_tail",
+          "from": "dpf",
+          "to": "muffler",
+          "medium": "exhaust_clean",
+          "svgPathId": "svg-exh-tail",
+          "points3d": [[0.28, 0.36, 0.25], [0.26, 0.38, -1.55], [0.50, 0.41, -2.22]]
+        }
+      ]
+    },
+    "coolant_oil": {
+      "label": "Thermal Coolant Loop & Oil Lubrication",
+      "nodes": [
+        { "id": "radiator", "label": "Radiator", "x2d": 40, "y2d": 40 },
+        { "id": "water_pump", "label": "Water Pump", "x2d": 140, "y2d": 40 },
+        { "id": "engine_jacket", "label": "Engine Block", "x2d": 250, "y2d": 40 },
+        { "id": "oil_pan", "label": "Oil Sump", "x2d": 45, "y2d": 95 },
+        { "id": "oil_gallery", "label": "Main Gallery", "x2d": 230, "y2d": 95 }
+      ],
+      "edges": [
+        {
+          "id": "coolant_cold",
+          "from": "radiator",
+          "to": "water_pump",
+          "medium": "coolant_cold",
+          "svgPathId": "svg-cool-cold",
+          "points3d": [[-0.28, 0.48, 1.98], [-0.18, 0.46, 1.72], [0.0, 0.52, 1.48]]
+        },
+        {
+          "id": "coolant_hot",
+          "from": "engine_jacket",
+          "to": "radiator",
+          "medium": "coolant_hot",
+          "svgPathId": "svg-cool-hot",
+          "points3d": [[0.06, 0.74, 1.38], [0.20, 0.78, 1.72], [0.28, 0.80, 1.98]]
+        },
+        {
+          "id": "oil_feed",
+          "from": "oil_pan",
+          "to": "oil_gallery",
+          "medium": "oil",
+          "svgPathId": "svg-oil-feed",
+          "points3d": [[0.0, 0.36, 1.15], [-0.20, 0.44, 1.00], [0.0, 0.62, 1.15]]
+        }
+      ]
+    },
+    "torque": {
+      "label": "4XPLOR Powertrain & Axle Torque Flow",
+      "nodes": [
+        { "id": "engine_out", "label": "mHawk/mStallion", "x2d": 38, "y2d": 65 },
+        { "id": "gearbox", "label": "6-Spd Gearbox", "x2d": 115, "y2d": 65 },
+        { "id": "transfer_case", "label": "4XPLOR T-Case", "x2d": 192, "y2d": 65 },
+        { "id": "front_axle", "label": "Front Axle", "x2d": 265, "y2d": 35 },
+        { "id": "rear_axle", "label": "Rear Axle/Diff", "x2d": 265, "y2d": 95 }
+      ],
+      "edges": [
+        {
+          "id": "torque_engine_gb",
+          "from": "engine_out",
+          "to": "gearbox",
+          "medium": "torque_primary",
+          "svgPathId": "svg-tq-primary",
+          "points3d": [[0, 0.56, 1.00], [0, 0.44, 0.44]]
+        },
+        {
+          "id": "torque_gb_tc",
+          "from": "gearbox",
+          "to": "transfer_case",
+          "medium": "torque_primary",
+          "svgPathId": "svg-tq-tcase",
+          "points3d": [[0, 0.44, 0.44], [-0.06, 0.40, 0.02]]
+        },
+        {
+          "id": "torque_rear_shaft",
+          "from": "transfer_case",
+          "to": "rear_axle",
+          "medium": "torque_rear",
+          "svgPathId": "svg-tq-rear",
+          "points3d": [[-0.06, 0.40, 0.02], [0.0, 0.36, -1.375]]
+        },
+        {
+          "id": "torque_front_shaft",
+          "from": "transfer_case",
+          "to": "front_axle",
+          "medium": "torque_front",
+          "svgPathId": "svg-tq-front",
+          "points3d": [[-0.06, 0.40, 0.02], [-0.14, 0.36, 1.375]]
+        }
+      ]
+    }
+  }
+}

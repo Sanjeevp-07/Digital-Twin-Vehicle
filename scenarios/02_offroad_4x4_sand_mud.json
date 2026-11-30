@@ -1,0 +1,18 @@
+{
+  "id": "offroad_4x4_sand_mud",
+  "name": "02. Off-Road 4XPLOR (Mud / Sand & Diff Lock)",
+  "description": "Engages 4L Mud/Ruts and Sand terrain modes, rear differential lock, and uphill split-mu climb.",
+  "variant": "diesel_at_4x4",
+  "durationS": 16,
+  "keyframes": [
+    { "atS": 0.0, "command": "RESET_CLEAN" },
+    { "atS": 0.3, "command": "START_ENGINE" },
+    { "atS": 2.4, "command": "SET_TERRAIN_MODE", "value": "4L_MUD" },
+    { "atS": 2.6, "command": "SET_DIFF_LOCK", "value": true },
+    { "atS": 2.8, "command": "SET_AUTO_DRIVE" },
+    { "atS": 3.0, "throttle": 0.65, "gradePct": 12 },
+    { "atS": 8.0, "command": "SET_TERRAIN_MODE", "value": "4L_SAND" },
+    { "atS": 8.2, "throttle": 0.85, "gradePct": 8 },
+    { "atS": 14.0, "throttle": 0.0, "brake": 0.5 }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "hill_climb_fan_overheat",
+  "name": "03. Hill-Climb Cooling Fan Relay Failure",
+  "description": "Injects high-ambient uphill load with cooling fan relay failure to trigger P0480 & P0217 + freeze frame.",
+  "variant": "diesel_at_4x4",
+  "durationS": 16,
+  "keyframes": [
+    { "atS": 0.0, "command": "RESET_CLEAN" },
+    { "atS": 0.3, "command": "START_ENGINE" },
+    { "atS": 2.4, "command": "SET_AUTO_DRIVE" },
+    { "atS": 2.6, "throttle": 0.92, "gradePct": 16, "ambientTemp": 44 },
+    { "atS": 3.5, "command": "TOGGLE_FAULT", "value": "fan_relay_open" },
+    { "atS": 14.5, "throttle": 0.25 }
+  ]
+}

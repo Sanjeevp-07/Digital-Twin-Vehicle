@@ -55,9 +55,9 @@ echo    Launching Connected Vehicle & Digital Twin Ecosystem...
 echo ======================================================================
 echo.
 
-:: 4. Launch Cloud Telematics Broker & Health Backend (Port 8080)
-echo [1/3] Starting Cloud Telematics Broker (Port 8080)...
-start "Cloud Telematics Backend (Port 8080)" cmd /k "cd /d ""%~dp0Digital Twin"" && node server/cloud-backend.js"
+:: 4. Launch Cloud Telematics Broker & Health Backend (Port 8085)
+echo [1/3] Starting AdrenoX Cloud Telematics Broker (Port 8085)...
+start "AdrenoX Cloud Backend (Port 8085)" cmd /k "cd /d ""%~dp0Digital Twin"" && node server/cloud-backend.js"
 timeout /t 2 /nobreak >nul
 
 :: 5. Launch Virtual Car Simulator (Port 3000)
@@ -79,12 +79,11 @@ start http://localhost:3001
 echo.
 echo ======================================================================
 echo    ALL SYSTEMS OPERATIONAL!
-echo    - Virtual Car Simulator: http://localhost:3000
-echo    - Cloud Digital Twin:    http://localhost:3001
-echo    - Telematics WebSocket:  ws://localhost:8080
+echo    - Scorpio-N Simulator:   http://localhost:3000
+echo    - AdrenoX Digital Twin:  http://localhost:3001
+echo    - Telematics WebSocket:  ws://localhost:8085
 echo ======================================================================
 echo You can keep this window open or close it. Press any key to exit.
 pause >nul
 
 :end
-

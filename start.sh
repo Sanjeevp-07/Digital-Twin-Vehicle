@@ -52,7 +52,7 @@ if [ ! -d "$SCRIPT_DIR/Digital Twin/node_modules" ]; then
     (cd "$SCRIPT_DIR/Digital Twin" && npm install)
 fi
 
-echo "[1/3] Starting Cloud Ingestion Backend on port 8080..."
+echo "[1/3] Starting AdrenoX Cloud Ingestion Backend on port 8085..."
 (cd "$SCRIPT_DIR/Digital Twin" && node server/cloud-backend.js) &
 PID_BACKEND=$!
 

@@ -1,0 +1,81 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Scorpio-N Digital Twin Cloud Backend API",
+    "version": "3.8.0",
+    "description": "Strictly monitoring-only Cloud Digital Twin REST API for state shadow, OBD-II DTCs, 5s pre-trigger freeze frames, weighted health matrix, RUL confidence intervals, replay sessions, and fleet telemetry."
+  },
+  "servers": [
+    { "url": "http://localhost:8085", "description": "Local Digital Twin Backend (Default)" },
+    { "url": "http://localhost:8080", "description": "Alternate Port (PORT=8080)" }
+  ],
+  "paths": {
+    "/api/v1/vehicles": {
+      "get": {
+        "summary": "List tracked Scorpio-N vehicles (live & fleet)",
+        "responses": { "200": { "description": "Array of tracked fleet vehicle summaries" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/state": {
+      "get": {
+        "summary": "Get full v3 telemetry shadow & stream stats for a vehicle",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Vehicle telemetry shadow" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/dtcs": {
+      "get": {
+        "summary": "Get active, pending and history DTCs with freeze frames",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "DTC report for vehicle" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/dtcs/reset": {
+      "post": {
+        "summary": "Clear simulated DTCs for a vehicle",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "DTCs cleared" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/health": {
+      "get": {
+        "summary": "Get weighted 6-axis health matrix",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Subsystem & overall health scores" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/rul": {
+      "get": {
+        "summary": "Get Remaining Useful Life (RUL) predictions with confidence bands",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "RUL predictions and confidence bands" } }
+      }
+    },
+    "/api/v1/sessions": {
+      "get": {
+        "summary": "List recorded telemetry replay sessions",
+        "responses": { "200": { "description": "List of replay sessions" } }
+      }
+    },
+    "/api/v1/replay/{id}": {
+      "get": {
+        "summary": "Fetch recorded frames for a session ID",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Session frames payload" }, "404": { "description": "Session not found" } }
+      }
+    },
+    "/api/v1/report/{id}": {
+      "get": {
+        "summary": "Generate structured KPI, DTC and RUL executive summary JSON report",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Vehicle diagnostic report" } }
+      }
+    },
+    "/api/v1/spec": {
+      "get": {
+        "summary": "Return shared Scorpio-N vehicle spec, DTC registry and telemetry schema v3",
+        "responses": { "200": { "description": "Single-source shared specifications" } }
+      }
+    }
+  }
+}

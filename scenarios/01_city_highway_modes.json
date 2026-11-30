@@ -1,0 +1,19 @@
+{
+  "id": "city_highway_modes",
+  "name": "01. City to Highway (Zip / Zap / Zoom)",
+  "description": "Demonstrates 6-step diesel start, city Zip acceleration, Zap cruise, and Zoom full-throttle highway run.",
+  "variant": "diesel_at_4x4",
+  "durationS": 18,
+  "keyframes": [
+    { "atS": 0.0, "command": "RESET_CLEAN" },
+    { "atS": 0.3, "command": "START_ENGINE" },
+    { "atS": 2.5, "command": "SET_DRIVE_MODE", "value": "ZIP" },
+    { "atS": 3.0, "command": "SET_AUTO_DRIVE" },
+    { "atS": 3.2, "throttle": 0.45, "brake": 0, "terrainMode": "2H_NORMAL", "gradePct": 0 },
+    { "atS": 7.0, "command": "SET_DRIVE_MODE", "value": "ZAP" },
+    { "atS": 7.2, "throttle": 0.72 },
+    { "atS": 11.5, "command": "SET_DRIVE_MODE", "value": "ZOOM" },
+    { "atS": 11.7, "throttle": 1.0 },
+    { "atS": 16.5, "throttle": 0.0, "brake": 0.4 }
+  ]
+}

@@ -1,64 +1,38 @@
-# 🏎️ Real Engine & Car Simulator with Cloud-Based Digital Twin
+# Mahindra Scorpio-N Connected Vehicle Simulator & Cloud Digital Twin
 
-An interactive 3D WebGL vehicle engineering simulator and real-time cloud digital twin telemetry observatory.
+A commercial-grade 3D WebGL vehicle engineering simulator (`Port 3000`) paired with a strictly monitoring-only Cloud Digital Twin Observatory (`Port 3001` & Backend `Port 8085` / `PORT=8080`), connected over WebSocket (`ws`) + `BroadcastChannel` (`schemaVersion: 3`).
 
----
-
-## ⚡ Quick Start for GitHub Cloners (Zero Manual Setup!)
-
-Anyone who clones this repository can run the entire system **immediately without manually installing libraries or typing terminal commands**:
-
-### 🪟 Windows (Choose Either)
-- **Automatic All-in-One**: Double-click [`START.bat`](file:///c:/Users/Sanjeev/OneDrive/Desktop/Car%20Simulator/START.bat)  
-  *(Automatically detects requirements, auto-installs missing dependencies in the background, and opens both dashboards in your browser)*
-- **Zero-Node Native Mode**: Double-click [`Run_Without_Node.bat`](file:///c:/Users/Sanjeev/OneDrive/Desktop/Car%20Simulator/Run_Without_Node.bat)  
-  *(Runs directly with Windows built-in engine — zero Node.js, zero npm, zero installations needed!)*
-
-### 🍎 macOS & 🐧 Linux
-```bash
-chmod +x start.sh
-./start.sh
-```
-
-### 💻 Using Node Terminal
-```bash
-npm start
-```
-*(Runs instant zero-dependency standalone servers on `localhost:3000` and `localhost:3001` using only Node.js standard library)*
-
-For complete details, see the [Beginner-Friendly Step-by-Step Guide](HOW_TO_RUN.md).
+> **Disclaimer:** Concept demonstration, not an official Mahindra product. Vehicle specifications and SAE seed DTC meanings are marked `"verified": false` in `shared/` pending OEM calibration.
 
 ---
 
-## 🏗️ Architecture & Features
+## Quick Start (Zero Manual Setup)
+
+- **Windows Automatic Launcher:** Double-click [`START.bat`](./START.bat)
+- **Windows Zero-Node Mode:** Double-click [`Run_Without_Node.bat`](./Run_Without_Node.bat) (runs `.NET HttpListener` + `BroadcastChannel`, zero installs)
+- **Node Zero-Dependency Mode:** Run `npm start` (or `node standalone_server.js`)
+- **macOS & Linux:** `chmod +x start.sh && ./start.sh`
+
+See [HOW_TO_RUN.md](./HOW_TO_RUN.md), [EXECUTIVE_SUMMARY.md](./EXECUTIVE_SUMMARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [API.md](./API.md), [FAULTS.md](./FAULTS.md), and [ASSET_GUIDE.md](./ASSET_GUIDE.md) for full details.
+
+---
+
+## Key Capabilities
 
 ### 1. Virtual Car Simulator (`Port 3000`)
-- **Transparent GT Monocoque & Chassis**: See-through outer body revealing the inner mechanical components.
-- **5 Engine Architectures**: Inline-6 (3.0L), Inline-4 Turbo (2.0L), V8 Crossplane (5.0L), V12 Supercar (6.5L), and Boxer-4 (2.5L Flat).
-- **Accurate Slider-Crank Kinematics**: Rotating crankshaft, connecting rods with angularity, oscillating pistons, camshafts, and firing spark plugs.
-- **Interactive Fluid Systems**: High-pressure fuel tank with dynamic sloshing fluid, animated pump, coolant loop, and oil lubrication circuit.
-- **Dynamic Driving Physics**: Throttle, clutch slip, 6-speed manual/automatic transmission, braking deceleration, tire rotation, dyno rollers, and procedural Web Audio engine sounds.
-- **Exploded View Slider**: Smoothly separates engine parts for deep inspection.
+- **5 Scorpio-N Powertrain Variants:** `diesel_at_4x4` (default Z8L 129 kW / 400 Nm), `diesel_mt_4x4`, `diesel_mt_4x2`, `petrol_at_4x2`, `petrol_mt_4x2`.
+- **120 Hz Modular ODE Physics Core (`src/sim/`):** Slider-crank kinematics, 2D torque/BSFC maps, VGT/wastegate turbo lag, closed-loop common rail, DPF soot/regen, 6MT/6AT lock-up & `ZIP/ZAP/ZOOM`, `4XPLOR` `2H/4H/4L` + rear diff lock, Thevenin 12V battery + 10 relays/9 fuses, 6-step start sequence, coolant thermostat thermal ODE, and oil lubrication.
+- **OEM Cluster, 6-Tab Infotainment & Flow System:** Analog dials + colour MID + 24 tell-tales, 6 infotainment tabs, pooled `InstancedMesh` 3D particles & shared 2D SVG schematics (`Fuel`, `12V & Relays`, `Air & DPF`, `Coolant/Oil`, `4x4 Torque`) with colour-blind-safe Okabe-Ito mode.
+- **Presentation Polish:** PIN-protected (`1234`) Kiosk Mode (`F8`), 4 stored CEO demo scenarios (`scenarios/*.json`), Auto-Orbit Cinematics, Reset Clean (`R`), `F3` perf/tier overlay, and English/Hindi toggle.
 
-### 2. Cloud-Based Digital Twin Platform (`Port 3001` & `Port 8080`)
-- **Pure Monitoring Observatory**: Dedicated NOC interface with zero driving controls.
-- **3D Synchronized Avatar**: Live mirroring of crank angle, pistons, steering angle, wheel spin, sloshing fuel level, dynamic engine swaps, and heat glow.
-- **Dynamic Thermal Glow**: Real-time emission shaders on brake discs and exhaust manifolds tracking temperature.
-- **Component Health Matrix (0–100%)**: Real-time evaluation of Engine Block, Transmission, Brakes, Fuel Injection, Cooling, and Lubrication.
-- **OBD-II DTC Diagnostic Engine**: Real-time fault detection (`P0217` Overheating, `P0524` Low Oil Pressure, `P0087` Fuel Rail Drop, `P0234` Overboost) with one-click clear actions.
-- **Multi-Channel Oscilloscope**: Rolling Canvas time-series charts for RPM, Coolant, Boost, and Oil Pressure.
+### 2. Cloud Digital Twin Observatory (`Port 3001`, Backend `8085`)
+- **Strict Monitoring-Only NOC (11 Views):** `1. Live Twin`, `2. Powertrain`, `3. Fuel & Air`, `4. Electrical & Relays`, `5. Thermal & Oil`, `6. Driveline & 4x4`, `7. Diagnostics & Freeze-Frame Inspector (5s pre-trigger)`, `8. Health Radar & RUL (95% CI)`, `9. Fleet Ops`, `10. Session Replay`, `11. Exec Report (PDF/JSON)`.
+- **REST API v1 & OpenAPI (`Digital Twin/server/openapi.json`):** `/api/v1/vehicles`, `/state`, `/dtcs`, `/health`, `/rul`, `/sessions`, `/replay/:id`, `/report/:id`, `/spec`.
 
 ---
 
-## 🕹️ Controls Reference
-- **W / Up Arrow**: Throttle (Accelerate)
-- **S / Down Arrow**: Brake
-- **A / D or Left / Right**: Steering
-- **C**: Clutch pedal (Hold)
-- **1 - 6**: Shift into forward gears
-- **N**: Neutral
-- **R**: Reverse
-- **Space**: Handbrake
-- **Mouse Left-Click + Drag**: Orbit 3D camera
-- **Mouse Wheel**: Zoom in / out
-- **Mouse Right-Click + Drag**: Pan camera
+## Controls & Presenter Hotkeys
+- **Driving:** `W / Up` (Accel), `S / Down / Space` (Brake), `A / D` (Steer), `E / Q` (Shift Up/Down), `C` (Manual Clutch), `Enter` (Start/Stop Ignition)
+- **Camera & View:** `1–5` (Presets), `X` (Exploded Assembly), `Mouse Drag / Wheel` (Orbit/Pan/Zoom)
+- **Presenter / Debug:** `Shift+D` (Fault Injector & Scenario Player), `F3` (FPS & Quality Tier), `F8` (Kiosk Mode), `R` (Reset Clean State)
+- **Digital Twin NOC Keys:** `1–9`, `0`, `-`, or `[` / `]` to switch monitoring Views 1–11.

@@ -1,47 +1,70 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Real Engine & Car Simulator - 3D Transparent Body & Working Fluids</title>
-  <!-- Google Fonts -->
+  <title>Mahindra Scorpio-N Z8L 4XPLOR | AdrenoX Digital Twin Simulator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-Dp-rGfEr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cg7RQDas.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-CzCRN4TS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DerZOuhb.css">
 </head>
+
 <body>
+  <!-- Startup Splash / Progress Overlay -->
+  <div id="sim-loading-screen">
+    <div class="sim-load-card">
+      <div class="sim-load-kicker">MAHINDRA SCORPIO-N CONCEPT PLATFORM</div>
+      <div class="sim-load-title">INITIALIZING DIGITAL TWIN SIMULATOR</div>
+      <div class="sim-load-track"><div class="sim-load-fill" id="sim-load-bar"></div></div>
+      <div class="sim-load-sub" id="sim-load-status">Loading 3D Asset Contract &amp; 120 Hz Physics Worker...</div>
+    </div>
+  </div>
+
   <!-- WebGL 3D Canvas Container -->
   <div id="canvas-container"></div>
 
   <!-- Top Floating Camera & Mode Bar -->
   <div id="top-bar">
-    <button class="top-btn active" id="cam-iso" title="Full Car View">🚗 Full Car</button>
-    <button class="top-btn" id="cam-engine" title="Zoom to Engine Bay">⚙️ Engine Bay</button>
-    <button class="top-btn" id="cam-fluids" title="Focus on Fuel Tank & Pump">⛽ Fuel & Pump</button>
-    <button class="top-btn" id="cam-cockpit" title="Cockpit View">💺 Cockpit</button>
-    <button class="top-btn" id="cam-chassis" title="Underbody & Drivetrain">🔧 Chassis</button>
-    <div style="width: 1px; height: 18px; background: rgba(255,255,255,0.15); margin: 0 4px;"></div>
-    <button class="top-btn" id="btn-dyno-mode" title="Toggle Virtual Dyno Rollers">🔄 Dyno Rollers</button>
-    <div id="cloud-telematics-pill" class="top-btn" style="border: 1px solid rgba(16,185,129,0.3); background: rgba(16,185,129,0.1); cursor: default;">☁️ CLOUD TWIN: CONNECTING...</div>
-    <button class="top-btn" id="btn-audio" title="Toggle Procedural Audio">🔊 Audio ON</button>
-    <button class="top-btn" id="btn-lighting" title="Toggle Studio Lighting">💡 Studio</button>
-    <button class="top-btn" id="btn-reset-cam" title="Reset Camera">🔄 Reset</button>
-    <button class="top-btn" id="btn-help" title="Keyboard Shortcuts">❓ Help</button>
+    <button class="top-btn active" id="cam-iso" title="Full Vehicle Overview">Exterior</button>
+    <button class="top-btn" id="cam-engine" title="Zoom to Engine Bay">Engine Bay</button>
+    <button class="top-btn" id="cam-fluids" title="Focus on 57L Fuel Tank & CRDi Pump">Fuel & Pump</button>
+    <button class="top-btn" id="cam-cockpit" title="Right-Hand Drive Cockpit">RHD Cockpit</button>
+    <button class="top-btn" id="cam-chassis" title="Body-on-Frame Ladder Chassis">Ladder Frame</button>
+    <div class="top-divider"></div>
+    <button class="top-btn" id="btn-dyno-mode" title="Toggle Virtual Chassis Dyno Rollers">Dyno Rollers</button>
+    <div id="cloud-telematics-pill" class="top-btn telematics-pill" title="AdrenoX Cloud Telematics Link">
+      <span class="status-dot-amber"></span> ADRENOX TWIN: CONNECTING
+    </div>
+    <button class="top-btn btn-observatory-link" id="btn-open-twin"
+      title="Open Cloud Digital Twin Observatory">Observatory</button>
+    <button class="top-btn" id="btn-audio" title="Toggle Acoustic Powertrain Synthesis">Audio ON</button>
+    <button class="top-btn" id="btn-auto-orbit" title="Cinematic Auto-Orbit Camera">Cinematics</button>
+    <button class="top-btn" id="btn-reset-clean" title="Reset Simulator to Clean State (R)">Reset Clean</button>
+    <button class="top-btn" id="btn-kiosk-mode" title="Executive Kiosk Fullscreen Mode (F8)">Kiosk</button>
+    <button class="top-btn" id="btn-locale" title="Toggle English / Hindi Labels">EN</button>
+    <button class="top-btn" id="btn-reset-cam" title="Reset Camera View">Reset</button>
+    <button class="top-btn" id="btn-help" title="Controls & Keyboard Shortcuts">Controls</button>
   </div>
 
   <!-- Main UI Overlay -->
   <div id="ui-root">
     <!-- Left Control Panel -->
     <div class="panel" id="left-panel">
-      <!-- Header -->
+      <!-- Executive OEM Header -->
       <div class="panel-header">
-        <div class="brand-title">
-          <span>REAL SIMULATOR</span>
-          <span class="brand-badge">TRANSPARENT 3D</span>
+        <div class="oem-brand-block">
+          <div class="oem-kicker">MAHINDRA &amp; MAHINDRA LTD. &bull; ADRENOX</div>
+          <div class="brand-title">
+            <span>SCORPIO-N</span>
+            <span class="brand-badge">Z8L 4XPLOR</span>
+          </div>
         </div>
-        <div style="font-size: 10px; color: var(--accent-cyan); font-family: var(--font-mono);">v2.4 Pro</div>
+        <div class="vin-tag">MA1...04821</div>
       </div>
 
       <!-- Engine Power On/Off -->
@@ -50,40 +73,66 @@
         <button class="btn-stop" id="btn-engine-stop">STOP</button>
       </div>
 
-      <!-- Engine Configuration -->
+      <!-- Powertrain Architecture -->
       <div class="section-box">
         <div class="section-title">
-          <span>Engine Architecture</span>
-          <span id="engine-type-tag" style="font-size: 9px; color: var(--accent-amber);">INLINE-6 3.0L</span>
+          <span>Powertrain Architecture</span>
+          <span id="engine-type-tag" class="tag-copper">2.2L MHAWK 400 NM</span>
         </div>
-        <select class="custom-select" id="engine-select">
-          <option value="i6" selected>Inline-6 (3.0L DOHC 24V - Smooth Straight-6)</option>
-          <option value="i4">Inline-4 (2.0L Turbo 16V - High-Revving)</option>
-          <option value="v8">V8 (5.0L Crossplane 32V - American Muscle)</option>
-          <option value="v12">V12 (6.5L 60° 48V - Exotic Supercar)</option>
-          <option value="boxer4">Boxer-4 (2.5L Horizontally Opposed)</option>
-        </select>
+        <select class="custom-select" id="engine-select"></select>
 
         <!-- Throttle Slider -->
-        <div class="control-row" style="margin-top: 6px;">
+        <div class="control-row" style="margin-top: 4px;">
           <div class="control-label">
-            <span>THROTTLE (W / Up Key)</span>
+            <span>ACCELERATOR (W / Up)</span>
             <span class="control-val" id="throttle-val">0%</span>
           </div>
           <input type="range" id="throttle-slider" min="0" max="100" value="0" />
         </div>
       </div>
 
+      <!-- Drive Modes (Zip / Zap / Zoom) & 4XPLOR Terrain Management -->
+      <div class="section-box">
+        <div class="section-title">
+          <span>Drive &amp; 4XPLOR Terrain</span>
+          <span id="terrain-split-tag" class="tag-cyan">ZAP &bull; 2H</span>
+        </div>
+        <div class="mode-pills" id="drive-mode-pills">
+          <button class="mode-pill" data-drive="ZIP">ZIP</button>
+          <button class="mode-pill active" data-drive="ZAP">ZAP</button>
+          <button class="mode-pill" data-drive="ZOOM">ZOOM</button>
+        </div>
+        <div class="mode-pills" id="terrain-mode-pills" style="margin-top: 2px;">
+          <button class="mode-pill active" data-terrain="2H_NORMAL">2H</button>
+          <button class="mode-pill" data-terrain="4H_SNOW">4H SNOW</button>
+          <button class="mode-pill" data-terrain="4L_MUD">4L MUD</button>
+          <button class="mode-pill" data-terrain="4L_SAND">4L SAND</button>
+        </div>
+        <div class="mode-pills" style="margin-top: 4px;">
+          <button class="mode-pill" id="btn-diff-lock">REAR DIFF LOCK</button>
+          <button class="mode-pill" id="btn-hdc">HDC</button>
+          <button class="mode-pill" id="btn-dev-drawer" title="Toggle Fault Injection Drawer (Shift+D)">FAULTS (Shift+D)</button>
+        </div>
+        <div class="control-row" style="margin-top: 4px;">
+          <div class="control-label">
+            <span>ROAD GRADE SLOPE</span>
+            <span class="control-val" id="grade-val">0%</span>
+          </div>
+          <input type="range" id="grade-slider" min="-25" max="25" value="0" />
+        </div>
+      </div>
+
       <!-- Drivetrain & Transmission -->
       <div class="section-box">
         <div class="section-title">
-          <span>Drivetrain & Gearbox</span>
-          <span id="gearbox-mode-label" style="font-size: 9px; color: var(--accent-cyan);">MANUAL 6-SPD</span>
+          <span>AISIN 6-Speed Drivetrain</span>
+          <span id="gearbox-mode-label" class="tag-cyan">D / MANUAL</span>
         </div>
-        
+
         <div class="shift-paddles">
-          <button class="paddle-btn" id="btn-shift-down">◀ SHIFT DOWN (Q)</button>
-          <button class="paddle-btn" id="btn-shift-up">SHIFT UP (E) ▶</button>
+          <button class="paddle-btn" id="btn-shift-down">&lsaquo; DOWN (Q)</button>
+          <button class="paddle-btn" id="btn-auto-d" style="border-color:rgba(212,163,89,0.5); color:var(--accent-copper);">AUTO (D)</button>
+          <button class="paddle-btn" id="btn-shift-up">UP (E) &rsaquo;</button>
         </div>
 
         <div class="gearbox-grid">
@@ -98,7 +147,7 @@
         </div>
 
         <div class="toggle-row" style="margin-top: 4px;">
-          <span style="color: var(--text-muted); font-size: 11px;">Auto-Clutch System</span>
+          <span class="toggle-label-muted">Auto-Clutch Torque Converter</span>
           <label class="toggle-switch">
             <input type="checkbox" id="toggle-autoclutch" checked />
             <span class="toggle-slider"></span>
@@ -117,21 +166,20 @@
       <!-- Fluid Systems & Pumps -->
       <div class="section-box">
         <div class="section-title">
-          <span>Fluids & Pumps</span>
-          <button id="btn-refuel" style="background: rgba(16,185,129,0.2); border: 1px solid var(--accent-green); color: var(--accent-green); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 3px; cursor: pointer;">REFUEL</button>
+          <span>Fuel &amp; Thermal Systems</span>
+          <button id="btn-refuel" class="btn-mini-green">REFUEL 57L</button>
         </div>
 
-        <!-- Fuel Tank Slider -->
         <div class="control-row">
           <div class="control-label">
-            <span>FUEL LEVEL</span>
-            <span class="control-val" id="fuel-val">100% (65.0 L)</span>
+            <span>TANK CAPACITY (57L)</span>
+            <span class="control-val" id="fuel-val">100% (57.0 L)</span>
           </div>
           <input type="range" id="fuel-slider" min="0" max="100" value="100" />
         </div>
 
         <div class="toggle-row">
-          <span style="color: var(--text-muted); font-size: 11px;">Electric High-Pressure Fuel Pump</span>
+          <span class="toggle-label-muted">High-Pressure Fuel Pump</span>
           <label class="toggle-switch">
             <input type="checkbox" id="toggle-fuel-pump" checked />
             <span class="toggle-slider"></span>
@@ -139,7 +187,7 @@
         </div>
 
         <div class="toggle-row">
-          <span style="color: var(--text-muted); font-size: 11px;">Radiator Cooling Fans</span>
+          <span class="toggle-label-muted">Radiator Cooling Fans</span>
           <label class="toggle-switch">
             <input type="checkbox" id="toggle-cooling-fan" checked />
             <span class="toggle-slider"></span>
@@ -149,76 +197,63 @@
         <div class="control-row">
           <div class="control-label">
             <span>AMBIENT TEMPERATURE</span>
-            <span class="control-val" id="ambient-temp-val">25 °C</span>
+            <span class="control-val" id="ambient-temp-val">28 &deg;C</span>
           </div>
-          <input type="range" id="ambient-slider" min="-10" max="50" value="25" />
+          <input type="range" id="ambient-slider" min="-10" max="50" value="28" />
         </div>
       </div>
 
-      <!-- 3D Visualization & Transparency Modes -->
+      <!-- Body & X-Ray Visualization -->
       <div class="section-box">
         <div class="section-title">
-          <span>Body & Transparency</span>
-          <span style="font-size: 9px; color: var(--accent-blue);">X-RAY</span>
+          <span>Showroom &amp; CAD X-Ray</span>
+          <span class="tag-cyan">INSPECTION</span>
         </div>
 
-        <!-- Car Body Material Mode -->
         <div class="control-row">
           <div class="control-label">
-            <span>CAR BODY VISIBILITY</span>
+            <span>EXTERIOR SHELL / PAINT</span>
           </div>
           <select class="custom-select" id="body-mode-select">
-            <option value="glass" selected>Glass Tinted (Ultra-Clear Transparent)</option>
-            <option value="hologram">Hologram / Neon X-Ray</option>
-            <option value="wireframe">Ghost Wireframe Mesh</option>
-            <option value="solid">Metallic Carbon (Opaque Body)</option>
-            <option value="hidden">Hidden (Mechanicals Only)</option>
+            <option value="glass" selected>Engineering Glass (Transparent X-Ray)</option>
+            <option value="hologram">Hologram CAD Overlay</option>
+            <option value="wireframe">Structural Wireframe Mesh</option>
+            <option value="hidden">Hidden (Ladder Chassis &amp; Powertrain)</option>
           </select>
         </div>
 
-        <!-- Exploded View Slider -->
+        <div class="mode-pills" id="exterior-lights-pills" style="margin-top: 4px;">
+          <button class="mode-pill active" id="btn-light-drl">DRL</button>
+          <button class="mode-pill" id="btn-light-low">LOW BEAM</button>
+          <button class="mode-pill" id="btn-light-high">HIGH BEAM</button>
+          <button class="mode-pill" id="btn-light-hazard">HAZARD</button>
+        </div>
+
         <div class="control-row" style="margin-top: 4px;">
           <div class="control-label">
-            <span>EXPLODED VIEW (X Key)</span>
+            <span>EXPLODED ASSEMBLY (X Key)</span>
             <span class="control-val" id="exploded-val">0%</span>
           </div>
           <input type="range" id="exploded-slider" min="0" max="100" value="0" />
         </div>
 
-        <!-- Subsystem Toggles -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;">
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-engine" checked /> Engine Block
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-fluids" checked /> Fuel & Lines
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-coolant" checked /> Coolant System
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-oil" checked /> Oil Lubrication
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-drivetrain" checked /> Transmission
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-exhaust" checked /> Exhaust Manifold
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-chassis" checked /> Spaceframe Chassis
-          </label>
-          <label style="font-size: 11px; display: flex; align-items: center; gap: 6px; cursor: pointer;">
-            <input type="checkbox" id="toggle-show-wheels" checked /> Wheels & Brakes
-          </label>
+        <div class="subsystem-grid">
+          <label class="sub-check"><input type="checkbox" id="toggle-show-engine" checked /> Engine Block</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-fluids" checked /> Fuel &amp; Lines</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-coolant" checked /> Cooling Loop</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-oil" checked /> Lubrication</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-drivetrain" checked /> 4XPLOR 4WD</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-exhaust" checked /> Exhaust</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-chassis" checked /> Ladder Frame</label>
+          <label class="sub-check"><input type="checkbox" id="toggle-show-wheels" checked /> Wheels &amp; Discs</label>
         </div>
       </div>
 
       <!-- Simulation Time Scale -->
       <div class="section-box">
         <div class="section-title">
-          <span>Time Scale (Slow-Mo)</span>
-          <span id="time-scale-tag" style="font-size: 9px; color: var(--accent-cyan);">1.0x Realtime</span>
+          <span>Simulation Time Scale</span>
+          <span id="time-scale-tag" class="tag-cyan">1.0x Realtime</span>
         </div>
         <div class="time-pills">
           <div class="time-pill" data-scale="0.1">0.1x</div>
@@ -232,7 +267,6 @@
 
     <!-- Right HUD / Telemetry Panel -->
     <div class="panel" id="right-panel">
-      <!-- Tachometer & Speedometer Hero -->
       <div class="telemetry-hero">
         <div class="rpm-gauge-box">
           <div class="rpm-number" id="hud-rpm">0</div>
@@ -247,8 +281,8 @@
       <!-- Live Performance Stats -->
       <div class="stats-grid">
         <div class="stat-item">
-          <span class="stat-name">Horsepower</span>
-          <span class="stat-val" id="hud-hp">0 HP</span>
+          <span class="stat-name">Power Output</span>
+          <span class="stat-val" id="hud-hp">0 PS</span>
         </div>
         <div class="stat-item">
           <span class="stat-name">Torque</span>
@@ -259,12 +293,12 @@
           <span class="stat-val" id="hud-fuel-flow">0.0 L/h</span>
         </div>
         <div class="stat-item">
-          <span class="stat-name">Fuel Rail</span>
+          <span class="stat-name">Rail Pressure</span>
           <span class="stat-val" id="hud-fuel-pressure">0.0 bar</span>
         </div>
         <div class="stat-item">
           <span class="stat-name">Coolant Temp</span>
-          <span class="stat-val" id="hud-coolant-temp">25 °C</span>
+          <span class="stat-val" id="hud-coolant-temp">28 &deg;C</span>
         </div>
         <div class="stat-item">
           <span class="stat-name">Oil Pressure</span>
@@ -272,27 +306,51 @@
         </div>
         <div class="stat-item">
           <span class="stat-name">Exhaust Temp</span>
-          <span class="stat-val" id="hud-exhaust-temp">25 °C</span>
+          <span class="stat-val" id="hud-exhaust-temp">28 &deg;C</span>
         </div>
         <div class="stat-item">
-          <span class="stat-name">Brake Temp</span>
-          <span class="stat-val" id="hud-brake-temp">25 °C</span>
+          <span class="stat-name">Rotor Temp</span>
+          <span class="stat-val" id="hud-brake-temp">28 &deg;C</span>
         </div>
         <div class="stat-item">
           <span class="stat-name">Turbo Boost</span>
-          <span class="stat-val" id="hud-boost">-0.75 bar</span>
+          <span class="stat-val" id="hud-boost">-0.35 bar</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-name">DPF Soot Load</span>
+          <span class="stat-val" id="hud-dpf">12.0%</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-name">AT Lock-Up</span>
+          <span class="stat-val" id="hud-lockup">SLIP</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-name">12V Electrical</span>
+          <span class="stat-val" id="hud-battery">12.6 V</span>
         </div>
         <div class="stat-item">
           <span class="stat-name">Steering Angle</span>
-          <span class="stat-val" id="hud-steer">0.0°</span>
+          <span class="stat-val" id="hud-steer">0.0&deg;</span>
         </div>
+      </div>
+
+      <!-- 6-Tab Scorpio-N AdrenoX Infotainment -->
+      <div class="section-box" id="infotainment-mount"></div>
+
+      <!-- Data-Driven 2D Flow & 12V Relay Schematic -->
+      <div class="section-box">
+        <div class="section-title">
+          <span>2D Flow &amp; 12V Relay Schematic</span>
+          <span id="pump-status-label" class="tag-green">LIVE SVG</span>
+        </div>
+        <div id="flow2d-mount"></div>
       </div>
 
       <!-- Live Dyno Graph -->
       <div class="section-box">
         <div class="section-title">
           <span>Engine Dyno Curves</span>
-          <span style="font-size: 9px; color: var(--accent-red); font-family: var(--font-mono);">🔴 HP  🔵 Nm</span>
+          <span class="dyno-legend"><span class="leg-hp">PS</span> &bull; <span class="leg-tq">Nm</span></span>
         </div>
         <canvas class="canvas-plot" id="dyno-canvas" width="308" height="135"></canvas>
       </div>
@@ -301,38 +359,29 @@
       <div class="section-box">
         <div class="section-title">
           <span>Cylinder 1 P-V Thermodynamics</span>
-          <span id="cycle-stroke-label" style="font-size: 9px; color: var(--accent-cyan);">INTAKE</span>
+          <span id="cycle-stroke-label" class="tag-cyan">INTAKE</span>
         </div>
         <canvas class="canvas-plot" id="pv-canvas" width="308" height="135"></canvas>
-      </div>
-
-      <!-- Fuel & Fluid Circuit 2D Schematic -->
-      <div class="section-box">
-        <div class="section-title">
-          <span>Fuel & Fluid Flow Circuit</span>
-          <span id="pump-status-label" style="font-size: 9px; color: var(--accent-green);">PUMP ACTIVE</span>
-        </div>
-        <canvas class="schematic-canvas" id="schematic-canvas" width="308" height="100"></canvas>
       </div>
 
       <!-- Launch Timer Benchmarks -->
       <div class="section-box">
         <div class="section-title">
-          <span>Launch Performance Timer</span>
+          <span>Acceleration Benchmarks</span>
           <span id="launch-state-badge" style="font-size: 9px; color: var(--text-muted);">STANDBY</span>
         </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; text-align: center;">
-          <div style="background: rgba(15,23,42,0.7); padding: 6px 4px; border-radius: 4px;">
-            <div style="font-size: 9px; color: var(--text-muted);">0-60 MPH</div>
-            <div style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-cyan); font-size: 13px;" id="stat-0-60">-- s</div>
+        <div class="bench-grid">
+          <div class="bench-card">
+            <div class="bench-lbl">0-60 MPH</div>
+            <div class="bench-val" style="color: var(--accent-cyan);" id="stat-0-60">-- s</div>
           </div>
-          <div style="background: rgba(15,23,42,0.7); padding: 6px 4px; border-radius: 4px;">
-            <div style="font-size: 9px; color: var(--text-muted);">0-100 KM/H</div>
-            <div style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-blue); font-size: 13px;" id="stat-0-100">-- s</div>
+          <div class="bench-card">
+            <div class="bench-lbl">0-100 KM/H</div>
+            <div class="bench-val" style="color: var(--accent-blue);" id="stat-0-100">-- s</div>
           </div>
-          <div style="background: rgba(15,23,42,0.7); padding: 6px 4px; border-radius: 4px;">
-            <div style="font-size: 9px; color: var(--text-muted);">1/4 MILE</div>
-            <div style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-amber); font-size: 13px;" id="stat-quarter">-- s</div>
+          <div class="bench-card">
+            <div class="bench-lbl">1/4 MILE</div>
+            <div class="bench-val" style="color: var(--accent-copper);" id="stat-quarter">-- s</div>
           </div>
         </div>
       </div>
@@ -340,12 +389,25 @@
       <!-- Real-Time Event & Diagnostic Log -->
       <div class="section-box">
         <div class="section-title">
-          <span>System Diagnostics Log</span>
-          <button id="btn-clear-log" style="background: transparent; border: none; color: var(--text-muted); font-size: 9px; cursor: pointer;">CLEAR</button>
+          <span>ECU Event &amp; Telemetry Log</span>
+          <button id="btn-clear-log" class="btn-clear-inline">CLEAR</button>
         </div>
-        <div class="event-log-container" id="event-log">
-          <!-- Dynamically populated -->
-        </div>
+        <div class="event-log-container" id="event-log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scorpio-N OEM Digital-Analog Instrument Cluster Dock -->
+  <div id="cluster-dock">
+    <div id="cluster-alert-banner" style="display:none;"></div>
+    <div class="cluster-frame">
+      <div class="cluster-header-mini">
+        <span>SCORPIO-N INSTRUMENT CLUSTER</span>
+        <button id="btn-cluster-toggle" class="cluster-collapse-btn" title="Minimize/Expand Cluster">HIDE</button>
+      </div>
+      <div id="cluster-body">
+        <canvas id="cluster-canvas" width="520" height="176"></canvas>
+        <div id="cluster-telltales" class="cluster-telltales"></div>
       </div>
     </div>
   </div>
@@ -367,7 +429,7 @@
       <div class="pedal-key-hint">S / Space</div>
     </div>
     <div class="pedal-box">
-      <div class="pedal-label">Gas</div>
+      <div class="pedal-label">Accel</div>
       <div class="pedal-bar-track">
         <div class="pedal-bar-fill throttle" id="gas-bar" style="height: 0%;"></div>
       </div>
@@ -379,35 +441,66 @@
   <div class="modal-overlay" id="help-modal">
     <div class="modal-content">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-        <h2 style="font-size: 16px; color: var(--accent-cyan); font-weight: 800;">CONTROLS & SHORTCUTS</h2>
-        <button id="btn-close-modal" style="background: transparent; border: none; color: #fff; font-size: 18px; cursor: pointer;">✖</button>
+        <h2 style="font-size: 15px; color: var(--accent-cyan); font-weight: 800; letter-spacing: 1px;">SCORPIO-N
+          SIMULATOR CONTROLS</h2>
+        <button id="btn-close-modal"
+          style="background: transparent; border: none; color: #fff; font-size: 16px; cursor: pointer;">CLOSE</button>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; line-height: 1.6;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; line-height: 1.7;">
         <div>
-          <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">DRIVING CONTROLS:</div>
-          <div><b style="color:#fff;">W / Up Arrow</b> : Throttle (Gas)</div>
+          <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">DRIVING INPUTS</div>
+          <div><b style="color:#fff;">W / Up Arrow</b> : Accelerator</div>
           <div><b style="color:#fff;">S / Down / Space</b> : Brake</div>
-          <div><b style="color:#fff;">E</b> : Shift Up Gear</div>
-          <div><b style="color:#fff;">Q</b> : Shift Down Gear</div>
+          <div><b style="color:#fff;">A / D or Left / Right</b> : Steering</div>
+          <div><b style="color:#fff;">E / Q</b> : Shift Up / Down Gear</div>
           <div><b style="color:#fff;">C</b> : Manual Clutch (Hold)</div>
-          <div><b style="color:#fff;">Enter</b> : Start / Stop Engine</div>
+          <div><b style="color:#fff;">Enter</b> : Ignition Start / Stop</div>
         </div>
         <div>
-          <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">3D VIEW CONTROLS:</div>
-          <div><b style="color:#fff;">Left Mouse Drag</b> : Orbit / Rotate 360°</div>
-          <div><b style="color:#fff;">Right Mouse Drag</b> : Pan Camera</div>
+          <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 4px;">3D INSPECTION</div>
+          <div><b style="color:#fff;">Left Mouse Drag</b> : Orbit 360&deg;</div>
+          <div><b style="color:#fff;">Right Mouse Drag</b> : Pan View</div>
           <div><b style="color:#fff;">Mouse Wheel</b> : Zoom In / Out</div>
-          <div><b style="color:#fff;">X Key</b> : Explode / Collapse Internals</div>
-          <div><b style="color:#fff;">1-5 Keys</b> : Quick Camera Views</div>
+          <div><b style="color:#fff;">X Key</b> : Exploded Assembly View</div>
+          <div><b style="color:#fff;">1 - 5 Keys</b> : Camera Presets</div>
         </div>
       </div>
-      <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: var(--text-muted); text-align: center;">
-        Full simulation of 4-stroke combustion, high-pressure fuel rail & pump, dual-circuit radiator coolant flow, engine oil lubrication, spinning drivetrain & disc brake thermo-glow.
+      <div
+        style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 11px; color: var(--text-muted); text-align: center;">
+        Real-time Mahindra Scorpio-N Z8L 4XPLOR digital twin simulation with mHawk/mStallion kinematics, 57L common-rail
+        fluid delivery, thermal glow, and AdrenoX cloud telemetry.
       </div>
     </div>
   </div>
 
-  <!-- Main JavaScript App Entry -->
-</body>
-</html>
+  <!-- Hidden Developer / Fault Injection Drawer (Shift+D, Section 9.1) -->
+  <div id="fault-drawer" style="display:none;">
+    <div class="fault-drawer-header">
+      <div>
+        <div style="font-size:9px; color:var(--accent-crimson); font-weight:700; letter-spacing:1.2px;">DEVELOPER &amp; DIAGNOSTICS</div>
+        <div style="font-size:13px; font-weight:800; color:#fff;">FAULT INJECTION &amp; SCENARIOS (Shift+D)</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button id="btn-tell-tale-test" class="btn-mini-amber">TEST LAMPS</button>
+        <button id="btn-dpf-regen" class="btn-mini-green">DPF REGEN</button>
+        <button id="btn-clear-faults" class="btn-mini-amber">CLEAR ALL</button>
+        <button id="btn-close-faults" class="btn-mini-close">CLOSE</button>
+      </div>
+    </div>
+    <div class="scenario-player-bar" id="scenario-player-bar">
+      <span class="scen-lbl">SCENARIO PLAYER:</span>
+      <select id="scenario-select" class="custom-select" style="flex:1;"></select>
+      <button id="btn-run-scenario" class="btn-mini-green">PLAY SCENARIO</button>
+      <button id="btn-stop-scenario" class="btn-mini-amber">STOP</button>
+      <span id="scenario-status" style="font-family:var(--font-mono);font-size:10px;color:var(--accent-cyan);">IDLE</span>
+    </div>
+    <div id="fault-list-grid" class="fault-list-grid"></div>
+  </div>
 
+  <!-- Performance & Latency Overlay (F3) + Concept Simulation Disclaimer Footer -->
+  <div id="perf-overlay" style="display:none;">FPS: 60 | DRAW CALLS: 0/400</div>
+  <div id="concept-disclaimer-footer"></div>
+
+</body>
+
+</html>

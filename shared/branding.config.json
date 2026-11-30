@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "productName": "Scorpio-N Connected Vehicle Digital Twin",
+  "simulatorTitle": "Scorpio-N Z8L 4XPLOR — Vehicle Simulator",
+  "observatoryTitle": "Scorpio-N Digital Twin Observatory",
+  "oemLabel": "MAHINDRA SCORPIO-N CONCEPT TWIN",
+  "vinDemo": "MA1TA2MK2N6A04821",
+  "firmwareDemo": "SCORPIO-N-TWIN-v3.0",
+  "telemetryBadge": "Simulated telemetry",
+  "disclaimerFooter": "Concept demonstration, not an official Mahindra product. All telemetry, diagnostics, and performance figures are simulated.",
+  "colors": {
+    "primaryAccent": "#e31837",
+    "secondaryAccent": "#d4a359",
+    "telemetryCyan": "#00e5ff",
+    "telemetryBlue": "#38bdf8",
+    "healthyGreen": "#10b981",
+    "warningAmber": "#f59e0b",
+    "criticalRed": "#ef4444"
+  },
+  "network": {
+    "simulatorPort": 3000,
+    "observatoryPort": 3001,
+    "backendPort": 8085,
+    "backendPortNote": "Set PORT=8080 if TCP 8080 is free; Windows host excludes 8080 so default is 8085."
+  },
+  "kiosk": {
+    "devDrawerShortcut": "Shift+D",
+    "defaultPin": "2026"
+  }
+}

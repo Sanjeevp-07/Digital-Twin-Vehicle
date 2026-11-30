@@ -10,7 +10,7 @@ export class DiagnosticsManager {
     if (!this.terminalEl) return;
     const now = new Date();
     const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${now.getMilliseconds().toString().padStart(3, '0')}`;
-    
+
     const entry = document.createElement('div');
     entry.className = `term-entry ${type}`;
     entry.innerHTML = `<span style="color:#64748b;">[${timeStr}]</span> ${msg}`;
@@ -71,7 +71,7 @@ export class DiagnosticsManager {
     if (!dtcs || dtcs.length === 0) {
       this.dtcListEl.innerHTML = `
         <div style="text-align:center; padding:18px 0; color:#10b981; font-family:var(--font-mono); font-size:11px;">
-          ✓ NO ACTIVE FAULT CODES DETECTED (ECU OBD-II OK)
+          NO ACTIVE FAULT CODES DETECTED (ECU OBD-II NOMINAL)
         </div>
       `;
       return;

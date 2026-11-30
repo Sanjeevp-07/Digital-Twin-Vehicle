@@ -1,141 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloud Digital Twin Observatory - Connected Vehicle Telematics & Diagnostics</title>
+  <title>Scorpio-N Digital Twin Observatory | Monitoring NOC</title>
   <link rel="stylesheet" href="./src/style.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
 </head>
+
 <body>
   <div id="app-shell">
-    <!-- Top Cloud Operations Header -->
+    <!-- Top Executive Cloud Monitoring Header (Monitoring-Only) -->
     <header>
       <div class="brand-section">
-        <div class="brand-title">DIGITAL TWIN OBSERVATORY</div>
-        <div class="brand-badge">MONITORING & DIAGNOSTICS ONLY</div>
+        <div class="oem-mark">
+          <span class="oem-sub" id="oem-kicker-label">MAHINDRA SCORPIO-N CONCEPT TWIN</span>
+          <div class="brand-title">DIGITAL TWIN OBSERVATORY</div>
+        </div>
+        <div class="brand-badge">MONITORING ONLY &bull; SCHEMA v3</div>
+        <div class="sim-badge" id="simulated-badge">Simulated telemetry</div>
         <div class="vehicle-selector">
-          <span style="color:var(--text-muted);">MONITORED VEHICLE:</span>
-          <span style="color:var(--color-cyan); font-weight:700;">AGY-TWIN-2026-X1</span>
-          <span style="color:var(--text-muted); font-size:10px;">(GT-CyberCoupe Pro)</span>
+          <span style="color:var(--text-muted);">ASSET:</span>
+          <select id="twin-vehicle-select" class="twin-select" aria-label="Vehicle Selector">
+            <option value="MA1TA2MK2N6A04821">Primary Simulator Unit (Live)</option>
+          </select>
+          <span style="color:var(--color-copper); font-size:10px;" id="twin-vin-label">VIN: MA1TA2MK2N6A04821</span>
         </div>
       </div>
 
       <div class="connection-status">
-        <div class="status-pill" id="conn-status-pill">
-          <span class="status-dot">●</span>
-          <span id="conn-status-text">CONNECTING TO PHYSICAL CAR...</span>
+        <div class="status-pill offline" id="conn-status-pill">
+          <span class="status-dot"></span>
+          <span id="conn-status-text">AWAITING VEHICLE LINK</span>
         </div>
         <div>
-          <span style="color:var(--text-muted);">TELEMETRY:</span>
-          <span id="stream-rate" style="color:var(--color-cyan); font-weight:700;">30 Hz</span>
+          <span style="color:var(--text-muted);">RATE:</span>
+          <span id="stream-rate" style="color:var(--color-cyan); font-weight:700;">0 Hz</span>
         </div>
         <div>
-          <span style="color:var(--text-muted);">PACKETS INGESTED:</span>
-          <span id="packets-count" style="color:#fff; font-weight:700;">0</span>
+          <span style="color:var(--text-muted);">SEQ:</span>
+          <span id="packets-count" style="color:#fff; font-weight:700;">#0</span>
         </div>
-        <button id="btn-open-car" style="background:rgba(56,189,248,0.15); border:1px solid var(--border-cyan); color:#fff; font-size:11px; padding:6px 12px; border-radius:4px; cursor:pointer;">🚗 Open Physical Car Cockpit</button>
+        <div>
+          <span style="color:var(--text-muted);">LATENCY:</span>
+          <span id="stream-latency" style="color:var(--color-green); font-weight:700;">-- ms</span>
+        </div>
+        <button id="btn-theme-toggle" class="viewport-btn" title="Toggle NOC Dark / Light Theme">LIGHT</button>
       </div>
     </header>
 
-    <!-- Main Dashboard Grid (Pure Monitoring) -->
-    <main>
+    <div class="noc-workspace">
+      <!-- Left NOC Navigation Rail (Views 1..8, Monitoring Only) -->
+      <nav id="noc-nav" aria-label="Digital Twin Views"></nav>
+
+      <!-- Main Dashboard Grid (Zero Driving Controls) -->
+      <main>
       <!-- Left Column: Synchronized 3D Digital Twin -->
       <div class="dash-col">
-        <!-- 3D Digital Twin Viewport -->
         <div class="card" style="flex:1;">
           <div class="card-header">
             <div class="card-title">
-              <span>Synchronized 3D Vehicle Twin</span>
-              <span id="vehicle-health-badge" style="font-size:9px; border:1px solid var(--color-green); color:var(--color-green); padding:2px 6px; border-radius:3px;">NORMAL</span>
+              <span>Synchronized 3D Scorpio-N Twin</span>
+              <span id="vehicle-health-badge" class="health-status-pill">NORMAL</span>
             </div>
-            <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">REAL-TIME MIRROR</div>
+            <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">TELEMETRY MIRROR</div>
           </div>
 
           <div id="twin-viewport-container">
             <div class="viewport-controls">
-              <button class="viewport-btn active" id="btn-cam-iso">Iso</button>
-              <button class="viewport-btn" id="btn-cam-engine">Engine</button>
-              <button class="viewport-btn" id="btn-cam-fuel">Fuel</button>
-              <button class="viewport-btn" id="btn-cam-chassis">Chassis</button>
+              <button class="viewport-btn active" id="btn-cam-iso">Exterior</button>
+              <button class="viewport-btn" id="btn-cam-engine">Powertrain</button>
+              <button class="viewport-btn" id="btn-cam-fuel">57L Tank</button>
+              <button class="viewport-btn" id="btn-cam-chassis">Ladder Frame</button>
               <button class="viewport-btn active" id="btn-toggle-health">Health X-Ray</button>
             </div>
           </div>
 
           <!-- Synchronized Kinematics Strip -->
-          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:4px;">
-            <div style="background:rgba(18,26,40,0.6); padding:8px 4px; border-radius:4px; text-align:center;">
-              <div style="font-size:9px; color:var(--text-muted);">ENGINE RPM</div>
-              <div style="font-family:var(--font-mono); font-size:17px; font-weight:800; color:#fff;" id="twin-rpm">0</div>
+          <div class="kinematics-strip">
+            <div class="kin-cell">
+              <div class="kin-lbl">RPM</div>
+              <div class="kin-val" id="twin-rpm">0</div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 4px; border-radius:4px; text-align:center;">
-              <div style="font-size:9px; color:var(--text-muted);">SPEED</div>
-              <div style="font-family:var(--font-mono); font-size:17px; font-weight:800; color:var(--color-cyan);" id="twin-speed">0 <span style="font-size:10px;">KM/H</span></div>
+            <div class="kin-cell">
+              <div class="kin-lbl">SPEED</div>
+              <div class="kin-val" style="color:var(--color-cyan);" id="twin-speed">0 <span
+                  style="font-size:9px;">KM/H</span></div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 4px; border-radius:4px; text-align:center;">
-              <div style="font-size:9px; color:var(--text-muted);">GEAR</div>
-              <div style="font-family:var(--font-mono); font-size:17px; font-weight:800; color:var(--color-blue);" id="twin-gear">N</div>
+            <div class="kin-cell">
+              <div class="kin-lbl">GEAR</div>
+              <div class="kin-val" style="color:var(--color-blue);" id="twin-gear">N</div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 4px; border-radius:4px; text-align:center;">
-              <div style="font-size:9px; color:var(--text-muted);">THROTTLE</div>
-              <div style="font-family:var(--font-mono); font-size:17px; font-weight:800; color:var(--color-amber);" id="twin-throttle">0%</div>
+            <div class="kin-cell">
+              <div class="kin-lbl">LOAD</div>
+              <div class="kin-val" style="color:var(--color-amber);" id="twin-throttle">0%</div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 4px; border-radius:4px; text-align:center;">
-              <div style="font-size:9px; color:var(--text-muted);">BOOST</div>
-              <div style="font-family:var(--font-mono); font-size:17px; font-weight:800; color:var(--color-cyan);" id="twin-boost">-0.7 bar</div>
+            <div class="kin-cell">
+              <div class="kin-lbl">TURBO</div>
+              <div class="kin-val" style="color:var(--color-cyan); font-size:14px;" id="twin-boost">-0.35 bar</div>
             </div>
           </div>
         </div>
 
-        <!-- Synchronized Driver Controls & State Monitor -->
-        <div class="card" style="height:165px;">
+        <div class="card">
           <div class="card-header">
-            <div class="card-title">Driver Action & Kinematic Status</div>
-            <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-mono);">CAN BUS TELEMETRY</div>
+            <div class="card-title">Powertrain &amp; 4XPLOR Kinematics</div>
+            <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-mono);">CAN-BUS TELEMETRY</div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
-            <div><span style="color:var(--text-muted);">Engine Selected:</span> <b style="color:#fff;" id="twin-engine-name">Inline-6 3.0L DOHC</b></div>
-            <div><span style="color:var(--text-muted);">Steering Angle:</span> <b style="color:var(--color-cyan);" id="twin-steer-angle">0.0°</b></div>
-            <div><span style="color:var(--text-muted);">Driver Brake Force:</span> <b style="color:#fff;" id="twin-brake-force">0%</b></div>
-            <div><span style="color:var(--text-muted);">Driver Clutch:</span> <b style="color:#fff;" id="twin-clutch-pos">0% (Engaged)</b></div>
-            <div><span style="color:var(--text-muted);">Exploded 3D Factor:</span> <b style="color:var(--color-amber);" id="twin-exploded-factor">0% (Collapsed)</b></div>
-            <div><span style="color:var(--text-muted);">Chassis Dyno Mode:</span> <b style="color:#fff;" id="twin-dyno-status">Retracted</b></div>
-            <div><span style="color:var(--text-muted);">Odometer Distance:</span> <b style="color:#fff;" id="twin-odo">0.0 km</b></div>
-            <div><span style="color:var(--text-muted);">Ambient Temp:</span> <b style="color:#fff;" id="twin-ambient">25 °C</b></div>
+          <div class="state-kv-grid">
+            <div><span class="kv-k">Variant:</span> <b style="color:#fff;" id="twin-engine-name">2.2L mHawk CRDi 6AT
+                4XPLOR</b></div>
+            <div><span class="kv-k">Drive / Terrain:</span> <b style="color:var(--color-copper);"
+                id="twin-drive-terrain">ZAP / 2H NORMAL</b></div>
+            <div><span class="kv-k">4WD Front Split:</span> <b style="color:var(--color-cyan);" id="twin-4wd-split">0%
+                (RWD)</b></div>
+            <div><span class="kv-k">AT Lock-Up / Diff:</span> <b style="color:#fff;" id="twin-lockup-diff">SLIP /
+                OPEN</b></div>
+            <div><span class="kv-k">Steering Angle:</span> <b style="color:var(--color-cyan);"
+                id="twin-steer-angle">0.0&deg;</b></div>
+            <div><span class="kv-k">Brake Pedal:</span> <b style="color:#fff;" id="twin-brake-force">0%</b></div>
+            <div><span class="kv-k">DPF Soot / &Delta;P:</span> <b style="color:var(--color-amber);"
+                id="twin-dpf-status">12% / 4.2 kPa</b></div>
+            <div><span class="kv-k">HDC / TCS:</span> <b style="color:#fff;" id="twin-assist-status">STANDBY</b></div>
+            <div><span class="kv-k">Odometer:</span> <b style="color:#fff;" id="twin-odo">0.00 km</b></div>
+            <div><span class="kv-k">Ambient / Grade:</span> <b style="color:#fff;" id="twin-ambient">28 &deg;C / 0%</b>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Center Column: Diagnostics, Health Matrix & DTCs -->
-      <div class="dash-col">
-        <!-- Fleet Health Matrix -->
+      <!-- Center + Right Columns for View 1 (Live Twin) -->
+      <div id="noc-live-deck" style="display:contents;">
+        <!-- Center Column: Health Matrix, Stream Quality, DTCs & RUL -->
+        <div class="dash-col">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Vehicle Health & Reliability Matrix</div>
-            <div style="font-size:10px; color:var(--color-cyan); font-family:var(--font-mono);">MONITORING STREAM</div>
+            <div class="card-title">Subsystem Health &amp; Reliability Matrix</div>
+            <div style="font-size:10px; color:var(--color-cyan); font-family:var(--font-mono);">WEIGHTED INDEX</div>
           </div>
           <div class="health-matrix">
             <div class="health-item">
               <span class="health-label">Overall Health</span>
               <span class="health-val" id="val-health-overall">100%</span>
-              <div class="health-bar-bg"><div class="health-bar-fill" id="bar-health-overall" style="width:100%;"></div></div>
+              <div class="health-bar-bg">
+                <div class="health-bar-fill" id="bar-health-overall" style="width:100%;"></div>
+              </div>
             </div>
             <div class="health-item">
-              <span class="health-label">Powertrain</span>
+              <span class="health-label">mHawk / Engine</span>
               <span class="health-val" id="val-health-powertrain">100%</span>
-              <div class="health-bar-bg"><div class="health-bar-fill" id="bar-health-powertrain" style="width:100%;"></div></div>
+              <div class="health-bar-bg">
+                <div class="health-bar-fill" id="bar-health-powertrain" style="width:100%;"></div>
+              </div>
             </div>
             <div class="health-item">
-              <span class="health-label">Cooling System</span>
+              <span class="health-label">Thermal Cooling</span>
               <span class="health-val" id="val-health-cooling">100%</span>
-              <div class="health-bar-bg"><div class="health-bar-fill" id="bar-health-cooling" style="width:100%;"></div></div>
+              <div class="health-bar-bg">
+                <div class="health-bar-fill" id="bar-health-cooling" style="width:100%;"></div>
+              </div>
             </div>
             <div class="health-item">
-              <span class="health-label">Fuel Delivery</span>
+              <span class="health-label">CRDi Fuel Rail</span>
               <span class="health-val" id="val-health-fuel">100%</span>
-              <div class="health-bar-bg"><div class="health-bar-fill" id="bar-health-fuel" style="width:100%;"></div></div>
+              <div class="health-bar-bg">
+                <div class="health-bar-fill" id="bar-health-fuel" style="width:100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stream Protocol & Jitter Monitor (Replaces control buttons; strictly monitoring-only) -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Telematics Link &amp; Protocol Health</div>
+            <div style="font-size:9px; color:var(--color-copper); font-family:var(--font-mono);">HYBRID WS + BC</div>
+          </div>
+          <div class="telemetry-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="telemetry-item">
+              <span class="t-label">Schema</span>
+              <span class="t-val" id="proto-schema" style="color:var(--color-cyan);">v3</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="t-label">Jitter</span>
+              <span class="t-val" id="proto-jitter">0.0 ms</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="t-label">Packet Loss</span>
+              <span class="t-val" id="proto-loss">0</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="t-label">12V Bus</span>
+              <span class="t-val" id="sensor-battery">12.6 V</span>
             </div>
           </div>
         </div>
@@ -145,38 +206,39 @@
           <div class="card-header">
             <div class="card-title">
               <span>Active OBD-II Diagnostic Trouble Codes</span>
-              <span id="dtc-count-badge" style="font-size:9px; background:rgba(255,255,255,0.1); padding:2px 6px; border-radius:3px;">0 ACTIVE</span>
+              <span id="dtc-count-badge" class="dtc-badge">0 ACTIVE</span>
             </div>
-            <button id="btn-clear-dtcs" style="background:transparent; border:1px solid var(--border-cyan); color:var(--color-cyan); font-size:10px; padding:3px 8px; border-radius:3px; cursor:pointer;">RESET DTCs</button>
+            <button id="btn-clear-dtcs" class="btn-reset-dtcs">CLEAR DTCs</button>
           </div>
           <div class="dtc-list" id="dtc-list">
-            <div style="text-align:center; padding:18px 0; color:#10b981; font-family:var(--font-mono); font-size:11px;">
-              ✓ NO ACTIVE FAULT CODES DETECTED (ECU OBD-II OK)
+            <div
+              style="text-align:center; padding:18px 0; color:#10b981; font-family:var(--font-mono); font-size:11px;">
+              NO ACTIVE FAULT CODES DETECTED (ECU OBD-II NOMINAL)
             </div>
           </div>
         </div>
 
-        <!-- Predictive Maintenance & Component Advisory -->
+        <!-- Predictive Maintenance & Component RUL -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Predictive Maintenance & Component RUL</div>
-            <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-mono);">WEAR DEGRADATION MODEL</div>
+            <div class="card-title">Service &amp; Wear Lifecycle Advisory</div>
+            <div style="font-size:9px; color:var(--text-muted); font-family:var(--font-mono);">RUL TELEMETRY</div>
           </div>
-          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
-            <div style="background:rgba(18,26,40,0.6); padding:8px 10px; border-radius:5px;">
-              <div style="font-size:9px; color:var(--text-muted);">ENGINE OIL SERVICE</div>
-              <div style="font-family:var(--font-mono); font-weight:700; color:#fff; font-size:14px;" id="pm-oil-km">9,850 km</div>
-              <div style="font-size:9px; color:var(--color-green); margin-top:2px;">98.5% Life Remaining</div>
+          <div class="rul-grid">
+            <div class="rul-card">
+              <div class="rul-lbl">ENGINE OIL SERVICE</div>
+              <div class="rul-val" id="pm-oil-km">10,000 km</div>
+              <div class="rul-sub">100% Life Remaining</div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 10px; border-radius:5px;">
-              <div style="font-size:9px; color:var(--text-muted);">BRAKE PAD THICKNESS</div>
-              <div style="font-family:var(--font-mono); font-weight:700; color:#fff; font-size:14px;" id="pm-brake-mm">11.8 mm</div>
-              <div style="font-size:9px; color:var(--color-green); margin-top:2px;">Nominal Thickness</div>
+            <div class="rul-card">
+              <div class="rul-lbl">BRAKE PAD WEAR</div>
+              <div class="rul-val" id="pm-brake-mm">12.0 mm</div>
+              <div class="rul-sub">Nominal Rotor Clearance</div>
             </div>
-            <div style="background:rgba(18,26,40,0.6); padding:8px 10px; border-radius:5px;">
-              <div style="font-size:9px; color:var(--text-muted);">COOLANT FLUID</div>
-              <div style="font-family:var(--font-mono); font-weight:700; color:#fff; font-size:14px;" id="pm-coolant-days">340 Days</div>
-              <div style="font-size:9px; color:var(--color-green); margin-top:2px;">Specific Heat OK</div>
+            <div class="rul-card">
+              <div class="rul-lbl">COOLANT CIRCUIT</div>
+              <div class="rul-val" id="pm-coolant-days">365 Days</div>
+              <div class="rul-sub">Thermal Efficiency OK</div>
             </div>
           </div>
         </div>
@@ -184,29 +246,28 @@
 
       <!-- Right Column: Live Telemetry Streams & CAN-Bus Ingestion -->
       <div class="dash-col">
-        <!-- Live Multi-Channel Rolling Telemetry Oscilloscope -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">Live Telemetry Oscilloscope</div>
             <div style="font-size:9px; font-family:var(--font-mono);">
-              <span style="color:#00e5ff;">■ RPM</span>
-              <span style="color:#ef4444; margin-left:6px;">■ Coolant</span>
-              <span style="color:#f59e0b; margin-left:6px;">■ Boost</span>
+              <span style="color:#00e5ff;">RPM</span>
+              <span style="color:#ef4444; margin-left:8px;">COOLANT</span>
+              <span style="color:#f59e0b; margin-left:8px;">BOOST</span>
+              <span style="color:#38bdf8; margin-left:8px;">OIL</span>
             </div>
           </div>
           <canvas id="telemetry-chart" class="canvas-chart" width="388" height="110"></canvas>
         </div>
 
-        <!-- Real-Time CAN-Bus Sensor Readings -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Real-Time Sensor Ingestion</div>
-            <div style="font-size:9px; color:var(--color-cyan); font-family:var(--font-mono);">ECU CAN-BUS FRAME</div>
+            <div class="card-title">Real-Time CAN-Bus Sensor Matrix</div>
+            <div style="font-size:9px; color:var(--color-cyan); font-family:var(--font-mono);">60 HZ STREAM</div>
           </div>
           <div class="telemetry-grid">
             <div class="telemetry-item">
               <span class="t-label">Coolant Temp</span>
-              <span class="t-val" id="sensor-coolant">25.0 °C</span>
+              <span class="t-val" id="sensor-coolant">28.0 &deg;C</span>
             </div>
             <div class="telemetry-item">
               <span class="t-label">Oil Pressure</span>
@@ -222,42 +283,55 @@
             </div>
             <div class="telemetry-item">
               <span class="t-label">Exhaust Temp</span>
-              <span class="t-val" id="sensor-exhaust">25.0 °C</span>
+              <span class="t-val" id="sensor-exhaust">28.0 &deg;C</span>
             </div>
             <div class="telemetry-item">
-              <span class="t-label">Brake Rotor Temp</span>
-              <span class="t-val" id="sensor-brake">25.0 °C</span>
+              <span class="t-label">Front Rotor Temp</span>
+              <span class="t-val" id="sensor-brake">28.0 &deg;C</span>
             </div>
             <div class="telemetry-item">
-              <span class="t-label">Fuel Level</span>
-              <span class="t-val" id="sensor-fuel-level">100% (65.0 L)</span>
+              <span class="t-label">Fuel Level (57L)</span>
+              <span class="t-val" id="sensor-fuel-level">100% (57.0 L)</span>
             </div>
             <div class="telemetry-item">
-              <span class="t-label">Fuel Pump State</span>
+              <span class="t-label">Lift Pump State</span>
               <span class="t-val" id="sensor-pump-state" style="color:var(--color-green);">ACTIVE</span>
             </div>
             <div class="telemetry-item">
-              <span class="t-label">Horsepower / Torque</span>
-              <span class="t-val" id="sensor-power" style="font-size:12px;">0 HP / 0 Nm</span>
+              <span class="t-label">Output / Torque</span>
+              <span class="t-val" id="sensor-power" style="font-size:12px;">0 PS / 0 Nm</span>
             </div>
           </div>
         </div>
 
-        <!-- Cloud Telemetry Ingestion Log Console -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Live Subsystem &amp; 12V Relay Flow</div>
+            <div style="font-size:9px; color:var(--color-cyan); font-family:var(--font-mono);">READ-ONLY MIRROR</div>
+          </div>
+          <div id="twin-flow2d-mount"></div>
+        </div>
+
         <div class="card" style="flex:1;">
           <div class="card-header">
-            <div class="card-title">Cloud Ingestion Terminal Stream</div>
-            <button id="btn-clear-term" style="background:transparent; border:none; color:var(--text-muted); font-size:9px; cursor:pointer;">CLEAR</button>
+            <div class="card-title">Cloud Ingestion Terminal</div>
+            <button id="btn-clear-term"
+              style="background:transparent; border:none; color:var(--text-muted); font-size:9px; cursor:pointer;">CLEAR</button>
           </div>
-          <div class="terminal-box" id="ingest-log">
-            <!-- Populated dynamically -->
-          </div>
+          <div class="terminal-box" id="ingest-log"></div>
         </div>
       </div>
+      </div>
+
+      <!-- Views 2..8 Dynamic NOC Workbench -->
+      <div id="obs-view-mount" style="display:none; grid-column: 2 / span 2; flex-direction: column; gap: 12px; overflow-y: auto; height: 100%;"></div>
     </main>
+    </div>
+
+    <footer id="twin-disclaimer-footer"></footer>
   </div>
 
   <script type="module" src="./src/main.js"></script>
 </body>
-</html>
 
+</html>

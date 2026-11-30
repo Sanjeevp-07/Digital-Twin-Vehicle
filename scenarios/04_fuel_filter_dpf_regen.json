@@ -1,0 +1,16 @@
+{
+  "id": "fuel_filter_dpf_regen",
+  "name": "04. Clogged Fuel Filter & DPF Active Regen",
+  "description": "Triggers clogged fuel filter rail drop & DPF soot accumulation followed by active regeneration.",
+  "variant": "diesel_at_4x4",
+  "durationS": 16,
+  "keyframes": [
+    { "atS": 0.0, "command": "RESET_CLEAN" },
+    { "atS": 0.3, "command": "START_ENGINE" },
+    { "atS": 2.4, "command": "SET_AUTO_DRIVE" },
+    { "atS": 2.6, "throttle": 0.78 },
+    { "atS": 3.5, "command": "TOGGLE_FAULT", "value": "clogged_filter" },
+    { "atS": 7.5, "command": "TOGGLE_FAULT", "value": "dpf_clogged" },
+    { "atS": 11.0, "command": "TRIGGER_DPF_REGEN" }
+  ]
+}

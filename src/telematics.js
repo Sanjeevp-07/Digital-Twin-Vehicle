@@ -1,5 +1,6 @@
-// IoT Connected Vehicle Telematics Control Unit (TCU) & Cloud Gateway
+import branding from '@shared/branding.config.json';
 
+// Connected Vehicle Telematics Control Unit (TCU) — Schema v3 (30 to 60 Hz)
 export class VehicleTelematicsGateway {
   constructor(physics, car, engine, fluids, ui) {
     this.physics = physics;
@@ -8,21 +9,20 @@ export class VehicleTelematicsGateway {
     this.fluids = fluids;
     this.ui = ui;
 
-    this.vin = 'AGY-TWIN-2026-X1';
-    this.wsUrl = 'ws://localhost:8080?role=vehicle';
+    this.vin = branding.vinDemo;
+    const port = branding.network.backendPort || 8085;
+    this.wsUrl = `ws://localhost:${port}?role=vehicle`;
     this.socket = null;
     this.connected = false;
-    this.lastPing = 0;
-    this.latencyMs = 0;
     this.packetsSent = 0;
     this.txInterval = null;
+    this.lastSeq = 0;
 
-    // Cross-tab fallback channel
+    // Dual-channel BroadcastChannel fallback
     this.broadcastChannel = null;
     if (typeof BroadcastChannel !== 'undefined') {
       try {
         this.broadcastChannel = new BroadcastChannel('connected_car_telematics_stream');
-        this.broadcastChannel.onmessage = (event) => this.handleIncomingOta(event.data);
       } catch (e) {
         console.warn('BroadcastChannel not supported in this environment');
       }
@@ -39,22 +39,12 @@ export class VehicleTelematicsGateway {
       this.socket.onopen = () => {
         this.connected = true;
         this.updatePillUI();
-        this.physics.log('☁️ Telematics Gateway connected to Cloud Digital Twin (Port 8080)', 'highlight');
-      };
-
-      this.socket.onmessage = (event) => {
-        try {
-          const msg = JSON.parse(event.data);
-          this.handleIncomingOta(msg);
-        } catch (e) {
-          console.error('Error parsing cloud message:', e);
-        }
+        this.physics.log(`Telematics Gateway connected to Cloud Twin (v3 schema, Port ${branding.network.backendPort})`, 'highlight');
       };
 
       this.socket.onclose = () => {
         this.connected = false;
         this.updatePillUI();
-        // Reconnect after 3 seconds
         setTimeout(() => this.connect(), 3000);
       };
 
@@ -69,97 +59,42 @@ export class VehicleTelematicsGateway {
     }
   }
 
-  handleIncomingOta(msg) {
-    if (!msg || msg.type !== 'OTA_COMMAND') return;
-
-    const cmd = msg.command;
-    this.physics.log(`📲 Inbound OTA Command received: ${cmd}`, 'warn');
-
-    let success = true;
-
-    if (cmd === 'COMMAND_ENGINE_START') {
-      this.physics.startEngine();
-    } else if (cmd === 'COMMAND_ENGINE_KILL') {
-      this.physics.stopEngine();
-    } else if (cmd === 'COMMAND_REFUEL') {
-      this.physics.refuel();
-      const slider = document.getElementById('fuel-slider');
-      if (slider) slider.value = 100;
-    } else if (cmd === 'COMMAND_DRIVING_MODE') {
-      const mode = msg.params?.mode || 'SPORT';
-      this.physics.log(`Over-the-Air Driving Mode switched to: ${mode}`, 'highlight');
-    } else if (cmd === 'COMMAND_DIAGNOSTIC_SWEEP') {
-      this.physics.log(`Running On-Board Diagnostic System Sweep...`, 'normal');
-      setTimeout(() => {
-        this.physics.log(`OBD-II Self-Test Complete. All bus systems nominal.`, 'highlight');
-      }, 1000);
-    }
-
-    // Acknowledge back to Cloud
-    const ack = {
-      type: 'OTA_ACK',
-      command: cmd,
-      status: success ? 'SUCCESS' : 'FAILED',
-      timestamp: Date.now()
-    };
-
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(ack));
-    }
-    if (this.broadcastChannel) {
-      this.broadcastChannel.postMessage(ack);
-    }
-  }
-
   startStreaming() {
-    // 30 Hz Telemetry Transmission Loop
+    // 60 Hz publish aligned with 120 Hz Worker snapshots
     this.txInterval = setInterval(() => {
       this.transmitFrame();
-    }, 33);
+    }, 16);
   }
 
   transmitFrame() {
+    const v3 = this.physics.latestV3Frame;
+    if (!v3) return;
+    if (v3.seq === this.lastSeq) return; // Avoid duplicate re-sends
+    this.lastSeq = v3.seq;
+
     const payload = {
+      ...v3,
       vin: this.vin,
+      vehicleModel: branding.productName,
       timestamp: Date.now(),
-      engineRunning: this.physics.running,
-      starterActive: this.physics.starterActive,
-      rpm: Math.round(this.physics.rpm),
-      speedKmh: Math.round(this.physics.speedKmh),
-      gear: this.physics.gear,
-      throttle: parseFloat(this.physics.throttle.toFixed(2)),
-      brake: parseFloat(this.physics.brake.toFixed(2)),
-      clutch: parseFloat(this.physics.clutch.toFixed(2)),
-      steeringAngle: parseFloat(this.physics.steeringAngle.toFixed(3)),
-      fuelLevel: parseFloat(this.physics.fuelLevel.toFixed(3)),
-      fuelFlowRate: parseFloat(this.physics.fuelFlowRate.toFixed(2)),
-      fuelRailPressure: parseFloat(this.physics.fuelRailPressure.toFixed(2)),
-      fuelPumpActive: this.physics.fuelPumpActive,
-      coolantTemp: parseFloat(this.physics.coolantTemp.toFixed(1)),
-      oilPressure: parseFloat(this.physics.oilPressure.toFixed(2)),
-      oilTemp: parseFloat(this.physics.oilTemp.toFixed(1)),
-      exhaustTemp: parseFloat(this.physics.exhaustTemp.toFixed(1)),
-      brakeTemp: parseFloat(this.physics.brakeTemp.toFixed(1)),
-      boostPressure: parseFloat(this.physics.boostPressure.toFixed(2)),
-      horsepower: Math.round(this.physics.calculateHorsepower()),
-      torque: Math.round(this.physics.calculateTorque()),
-      distanceTraveled: parseFloat((this.physics.distanceTraveled / 1000.0).toFixed(2)),
-      crankAngle: parseFloat(this.physics.crankAngle.toFixed(1)),
-      wheelAngle: parseFloat(this.physics.wheelAngle.toFixed(2)),
-      timeScale: this.physics.timeScale,
-      engineConfig: this.physics.currentConfigKey,
-      engineConfigName: this.physics.cfg?.name || 'Inline-6 3.0L',
-      explodedFactor: parseFloat((this.ui?.explodedFactor || 0).toFixed(2)),
+      explodedFactor: Number((this.ui?.explodedFactor || 0).toFixed(2)),
       dynoRollersActive: !!(this.car?.dynoRollersGroup?.visible),
-      coolingFanActive: this.physics.coolingFanActive,
-      ambientTemp: this.physics.ambientTemp,
-      cylinders: this.physics.cfg?.cylinders || 6,
-      displacement: this.physics.cfg?.displacement || 3.0
+      // Legacy aliases kept until Phase 3.8 migrates all consumers strictly to v3 names
+      torque: v3.torqueNm,
+      boostPressure: v3.boostBar,
+      oilPressure: v3.oilPressureBar,
+      fuelRailPressure: v3.railPressureBar,
+      fuelPumpActive: v3.liftPumpActive,
+      brakeTemp: v3.brakeTempFront,
+      distanceTraveled: v3.odometerKm,
+      engineConfig: v3.engineVariant
     };
 
     const envelope = {
       type: 'TELEMETRY_FRAME',
+      schemaVersion: 3,
       vin: this.vin,
+      seq: v3.seq,
       payload
     };
 
@@ -170,7 +105,6 @@ export class VehicleTelematicsGateway {
       this.packetsSent++;
     }
 
-    // Always mirror to cross-tab BroadcastChannel for zero-latency multi-window view
     if (this.broadcastChannel) {
       this.broadcastChannel.postMessage(envelope);
     }
@@ -183,12 +117,11 @@ export class VehicleTelematicsGateway {
     if (!pill) return;
 
     if (this.connected) {
-      pill.innerHTML = `☁️ CLOUD TWIN: <span style="color:#10b981;">CONNECTED 🟢</span> <span style="font-size:9px; color:#94a3b8;">(${this.packetsSent} PKTS)</span>`;
-      pill.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+      pill.innerHTML = `<span class="status-dot-live"></span> CLOUD TWIN v3: ONLINE <span style="font-size:9px; color:#94a3b8;">(seq #${this.lastSeq})</span>`;
+      pill.style.borderColor = 'rgba(16, 185, 129, 0.45)';
     } else {
-      pill.innerHTML = `☁️ CLOUD TWIN: <span style="color:#f59e0b;">BROADCASTING 📡</span>`;
-      pill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+      pill.innerHTML = `<span class="status-dot-amber"></span> LOCAL BUS v3 <span style="font-size:9px; color:#94a3b8;">(seq #${this.lastSeq})</span>`;
+      pill.style.borderColor = 'rgba(212, 163, 89, 0.45)';
     }
   }
 }
-

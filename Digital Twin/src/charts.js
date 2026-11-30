@@ -21,10 +21,10 @@ export class TelemetryCharts {
 
     this.history.rpm.push(telemetry.rpm || 0);
     this.history.speed.push(telemetry.speedKmh || 0);
-    this.history.coolant.push(telemetry.coolantTemp || 25);
-    this.history.oilPress.push(telemetry.oilPressure || 0);
-    this.history.boost.push(telemetry.boostPressure || 0);
-    this.history.fuelFlow.push(telemetry.fuelFlowRate || 0);
+    this.history.coolant.push(telemetry.coolantTemp || 28);
+    this.history.oilPress.push(telemetry.oilPressureBar ?? telemetry.oilPressure ?? 0);
+    this.history.boost.push(telemetry.boostBar ?? telemetry.boostPressure ?? 0);
+    this.history.fuelFlow.push(telemetry.fuelFlowLph ?? telemetry.fuelFlowRate ?? 0);
 
     for (let key in this.history) {
       if (this.history[key].length > this.maxPoints) {
@@ -88,10 +88,10 @@ export class TelemetryCharts {
       ctx.fill();
     };
 
-    // Traces
-    drawTrace(this.history.rpm, 0, 8000, '#00e5ff', 2.0);
+    // Traces (Scorpio-N mHawk 4500 / mStallion 6000 RPM)
+    drawTrace(this.history.rpm, 0, 6500, '#00e5ff', 2.0);
     drawTrace(this.history.coolant, 20, 120, '#ef4444', 1.6);
-    drawTrace(this.history.boost, -1.0, 2.0, '#f59e0b', 1.6);
+    drawTrace(this.history.boost, -0.5, 2.0, '#f59e0b', 1.6);
     drawTrace(this.history.oilPress, 0, 6.0, '#38bdf8', 1.4);
   }
 }

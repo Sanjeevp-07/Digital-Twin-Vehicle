@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-11-29T17:19:32.168Z",
+  "note": "Section 16 Journal Paper Evaluation Results (Simulated Benchmarks)",
+  "rq1": {
+    "packetsSent": 10000,
+    "packetsReceived": 10000,
+    "packetLossPct": 0,
+    "throughputPktPerSec": 2416,
+    "payloadBytes": 238,
+    "latencyMs": {
+      "min": 1.85,
+      "p50": 3.78,
+      "p95": 5.66,
+      "p99": 7.28,
+      "max": 9.55
+    }
+  },
+  "rq2": {
+    "odeSteps": 10000,
+    "simulatedSeconds": 83.3,
+    "avgStepMs": 0.0135,
+    "p95StepMs": 0.0233,
+    "heapGrowthMb": -8.35,
+    "qualityTierCaps": {
+      "Low": {
+        "particlesPerEdge": 6,
+        "maxTotalParticles": 160
+      },
+      "Medium": {
+        "particlesPerEdge": 12,
+        "maxTotalParticles": 320
+      },
+      "High": {
+        "particlesPerEdge": 20,
+        "maxTotalParticles": 540
+      }
+    }
+  },
+  "rq3FaultFidelity": {
+    "detectedCodes": [
+      "P0217",
+      "P0480",
+      "P0524",
+      "P0087",
+      "P2463",
+      "P0562",
+      "P0620"
+    ],
+    "healthOverallDegraded": 69,
+    "freezeFrameCapturedCount": 7
+  },
+  "rq4Driveline4x4": {
+    "tractiveForce2H_N": 1620,
+    "tractiveForce4LLocked_N": 10693,
+    "unlockedRearSlipDeltaKmh": 13.6,
+    "lockedRearSlipDeltaKmh": 0
+  }
+}

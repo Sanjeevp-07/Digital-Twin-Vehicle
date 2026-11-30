@@ -6,8 +6,8 @@ export class EngineModel {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Current engine layout
-    this.currentKey = 'i6';
+    // Current engine layout (Default: Scorpio-N 2.2L mHawk CRDi)
+    this.currentKey = 'mhawk_at';
     this.cylinders = [];
     this.crankshaftGroup = null;
     this.camshaftsGroup = null;
@@ -19,7 +19,7 @@ export class EngineModel {
     this.initMaterials();
 
     // Build default
-    this.buildEngine('i6');
+    this.buildEngine('mhawk_at');
   }
 
   initMaterials() {
@@ -80,28 +80,28 @@ export class EngineModel {
 
   buildEngine(key) {
     this.currentKey = key;
-    // Clear existing
     while (this.group.children.length > 0) {
       const obj = this.group.children[0];
       this.group.remove(obj);
     }
     this.cylinders = [];
 
-    // Engine position inside car bay: front mounted (Z ~ +0.8, Y ~ 0.2)
-    this.group.position.set(0, 0.25, 0.85);
+    // Engine position inside Scorpio-N SUV front bay (Z ~ +1.15, Y ~ 0.56)
+    this.group.position.set(0, 0.56, 1.15);
 
-    const numCyl = (key === 'i6') ? 6 : (key === 'v8') ? 8 : (key === 'v12') ? 12 : 4;
-    const isV = (key === 'v8' || key === 'v12');
-    const isBoxer = (key === 'boxer4');
+    const numCyl = 4;
+    const isV = false;
+    const isBoxer = false;
 
-    const crankRadius = 0.048; // stroke ~ 96mm (radius = 48mm)
-    const rodLength = 0.145;   // 145mm rod
-    const boreRadius = 0.042;  // 84mm bore
-    const cylSpacing = 0.11;   // spacing along crank axis (Z)
+    const crankRadius = 0.048;
+    const rodLength = 0.145;
+    const boreRadius = 0.042;
+    const cylSpacing = 0.11;
 
-    // 1. Crankshaft & Flywheel Group
+    // 1. Crankshaft & Flywheel Group (Contract Node: crankshaft)
     this.crankshaftGroup = new THREE.Group();
-    const crankLength = (isV || isBoxer ? numCyl / 2 : numCyl) * cylSpacing + 0.12;
+    this.crankshaftGroup.name = 'crankshaft';
+    const crankLength = numCyl * cylSpacing + 0.12;
 
     // Main center shaft
     const mainShaftGeo = new THREE.CylinderGeometry(0.018, 0.018, crankLength, 24);
@@ -125,14 +125,22 @@ export class EngineModel {
 
     this.group.add(this.crankshaftGroup);
 
-    // 2. Engine Block (Transparent casing)
-    const blockWidth = isV ? 0.48 : isBoxer ? 0.65 : 0.32;
+    // 2. Engine Block & Camshaft (Contract Nodes: engine_block, camshaft)
+    const blockWidth = 0.34;
     const blockHeight = 0.38;
     const blockLength = crankLength + 0.08;
     const blockGeo = new THREE.BoxGeometry(blockWidth, blockHeight, blockLength);
     this.engineBlockMesh = new THREE.Mesh(blockGeo, this.matBlock);
+    this.engineBlockMesh.name = 'engine_block';
     this.engineBlockMesh.position.set(0, 0.08, 0);
     this.group.add(this.engineBlockMesh);
+
+    const camGeo = new THREE.CylinderGeometry(0.012, 0.012, crankLength, 12);
+    camGeo.rotateX(Math.PI / 2);
+    this.camshaftsGroup = new THREE.Mesh(camGeo, this.matSteel);
+    this.camshaftsGroup.name = 'camshaft';
+    this.camshaftsGroup.position.set(0, 0.28, 0);
+    this.group.add(this.camshaftsGroup);
 
     // 3. Cylinders, Pistons, Connecting Rods, Valves, Spark Plugs
     const countZ = isV || isBoxer ? numCyl / 2 : numCyl;
@@ -157,7 +165,7 @@ export class EngineModel {
       // Crank pin & counterweight on crankshaft
       const pinGroup = new THREE.Group();
       pinGroup.position.set(0, 0, zPos);
-      
+
       // Counterweight
       const counterWeightGeo = new THREE.BoxGeometry(0.085, 0.045, 0.022);
       const counterWeight = new THREE.Mesh(counterWeightGeo, this.matSteel);
@@ -181,8 +189,9 @@ export class EngineModel {
       rodGroup.add(rodMesh);
       this.group.add(rodGroup);
 
-      // Piston Assembly
+      // Piston Assembly (Contract Node: piston_1..4)
       const pistonGroup = new THREE.Group();
+      pistonGroup.name = `piston_${i + 1}`;
       const pistonGeo = new THREE.CylinderGeometry(boreRadius, boreRadius, 0.055, 24);
       const pistonMesh = new THREE.Mesh(pistonGeo, this.matPiston);
       pistonGroup.add(pistonMesh);
@@ -207,14 +216,14 @@ export class EngineModel {
       const flameGeo = new THREE.SphereGeometry(boreRadius * 0.85, 16, 16);
       const flameMesh = new THREE.Mesh(flameGeo, this.matFlame.clone());
       flameMesh.scale.set(1, 0.4, 1);
-      
+
       const flameLight = new THREE.PointLight(0xff6600, 0, 0.8);
       flameMesh.add(flameLight);
 
       // Intake & Exhaust Valves
       const valveGroup = new THREE.Group();
       const valveGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.065, 12);
-      
+
       const intakeValve = new THREE.Mesh(valveGeo, this.matValve);
       intakeValve.position.set(-0.02, 0, 0);
       valveGroup.add(intakeValve);
@@ -271,7 +280,7 @@ export class EngineModel {
   buildExhaustManifold(countZ, cylSpacing, isV) {
     const manifoldGroup = new THREE.Group();
     const curvePoints = [];
-    
+
     // Header runner tubes
     for (let i = 0; i < countZ; i++) {
       const z = (i - (countZ - 1) / 2) * cylSpacing;
@@ -318,7 +327,7 @@ export class EngineModel {
       const cyl = this.cylinders[i];
       const crankOffsetDeg = offsets[i % offsets.length] || 0;
       const phaseOffset = (pistonPhases[i % pistonPhases.length] || 0) * (720.0 / cfg.cylinders);
-      
+
       // Local cycle angle for this cylinder (0 to 720 deg)
       const cylCycleDeg = (crankAngleDeg + phaseOffset) % 720.0;
       const cylCrankAngleRad = ((crankAngleDeg + crankOffsetDeg) * Math.PI) / 180.0;
@@ -378,7 +387,7 @@ export class EngineModel {
       if (isFiring) {
         cyl.sparkLight.intensity = 1.8;
         cyl.sparkTip.material.color.setHex(0x00ffff);
-        
+
         cyl.flameMesh.material.opacity = 0.85;
         cyl.flameLight.intensity = 2.5;
         const flameScale = 1.0 + Math.sin(((cylCycleDeg - 355) / 20.0) * Math.PI) * 0.3;
@@ -387,7 +396,7 @@ export class EngineModel {
         // Fade out flame
         cyl.sparkLight.intensity = 0;
         cyl.sparkTip.material.color.setHex(0x334155);
-        
+
         if (cyl.flameMesh.material.opacity > 0) {
           cyl.flameMesh.material.opacity = Math.max(0, cyl.flameMesh.material.opacity - 0.15);
           cyl.flameLight.intensity = Math.max(0, cyl.flameLight.intensity - 0.4);
