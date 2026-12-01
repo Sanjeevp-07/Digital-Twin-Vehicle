@@ -13,7 +13,8 @@ export const NOC_VIEWS = [
   { id: 'health-rul', label: '8. Health & RUL' },
   { id: 'fleet', label: '9. Fleet Ops' },
   { id: 'replay', label: '10. Session Replay' },
-  { id: 'reports', label: '11. Exec Report' }
+  { id: 'reports', label: '11. Exec Report' },
+  { id: 'ml-fault-ai', label: '12. ML Fault AI' }
 ];
 
 const START_STEPS = ['IDLE', 'INTERLOCK_CHECK', 'MAIN_RELAY_ON', 'GLOW_PREHEAT', 'CRANKING', 'RUNNING'];
@@ -372,6 +373,107 @@ export class ObservatoryViews {
       this.mount.querySelector('#ore-print-pdf')?.addEventListener('click', () => window.print());
       this.mount.querySelector('#ore-dl-json')?.addEventListener('click', () => this._downloadExecutiveJson());
       this._renderExecutiveReport();
+      return;
+    }
+
+    if (this.activeView === 'ml-fault-ai') {
+      const ml = this.callbacks.getMlDiagnostics?.() || this.latestState?.mlDiagnostics || {};
+      const enabled = ml.enabled !== false;
+      const mode = ml.mode || 'physics_augmented';
+      const thresh = ml.thresholdUsed ?? 0.415;
+      this.mount.innerHTML = `
+        <div class="card" style="flex:1; display:flex; flex-direction:column; gap:10px;">
+          <div class="card-header">
+            <div class="card-title">
+              <span>ML Engine Fault Predictor Studio (RandomForest_Tuned)</span>
+              <span id="oml-verdict-badge" class="ml-badge standby">${ml.status || 'STANDBY'}</span>
+            </div>
+            <span class="badge-mon">19 FEATURES • ROC AUC 0.961</span>
+          </div>
+
+          <!-- Interactive Monitoring Controls (Mode, Threshold, Scan, Pause) -->
+          <div class="oml-controls-bar">
+            <div class="filter-group">
+              <button id="oml-btn-scan" class="viewport-btn active">Scan Snapshot</button>
+              <button id="oml-btn-toggle" class="viewport-btn">${enabled ? 'Pause Auto-ML' : 'Resume Auto-ML'}</button>
+              <button id="oml-mode-phys" class="viewport-btn ${mode === 'physics_augmented' ? 'active' : ''}">Physics-Augmented</button>
+              <button id="oml-mode-dir" class="viewport-btn ${mode === 'direct_only' ? 'active' : ''}">Direct Sensors Only</button>
+              <button id="oml-btn-clear" class="viewport-btn">Clear Graph</button>
+            </div>
+            <div class="oml-slider-wrap">
+              <span>Threshold: <b id="oml-thresh-val" style="color:var(--color-cyan);">${(thresh * 100).toFixed(1)}%</b></span>
+              <input id="oml-thresh-slider" type="range" min="15" max="90" step="0.5" value="${(thresh * 100).toFixed(1)}" />
+              <button id="oml-btn-reset-th" class="viewport-btn">Reset 41.5%</button>
+            </div>
+          </div>
+
+          <!-- Fault Probability Bar + KPI Strip -->
+          <div>
+            <div class="ml-prob-row">
+              <span class="ml-prob-label" id="oml-bar-text">Fault Probability: 0.0% | Normal: 100.0%</span>
+              <span class="ml-prob-meta" id="oml-early-note">Monitoring engine air-path &amp; boost telemetry</span>
+            </div>
+            <div class="ml-bar-track lg">
+              <div class="ml-bar-fill" id="oml-bar-fill" style="width:0%;"></div>
+              <div class="ml-bar-thresh" id="oml-bar-thresh" style="left:${(thresh * 100).toFixed(1)}%;"></div>
+            </div>
+          </div>
+
+          <div class="telemetry-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="telemetry-item"><span class="t-label">ML Classification</span><span class="t-val" id="oml-kpi-label">Normal</span></div>
+            <div class="telemetry-item"><span class="t-label">Smoothed Risk (EMA)</span><span class="t-val" id="oml-kpi-ema">0.0%</span></div>
+            <div class="telemetry-item"><span class="t-label">Early Lead Time</span><span class="t-val" id="oml-kpi-lead">--</span></div>
+            <div class="telemetry-item"><span class="t-label">Sidecar Latency</span><span class="t-val" id="oml-kpi-ms">-- ms</span></div>
+          </div>
+
+          <!-- Graphs Row: Live Fault Trend + Top Feature Importance Bar Graph -->
+          <div class="obs-split-two">
+            <div>
+              <div class="obs-subhead">Live Fault Probability Timeline (Raw vs EMA &amp; Threshold)</div>
+              <canvas id="oml-prob-chart" width="420" height="165" class="obs-canvas"></canvas>
+            </div>
+            <div>
+              <div class="obs-subhead">Top Model Features &amp; Channel Source (RF Importance)</div>
+              <canvas id="oml-feat-bar-chart" width="420" height="165" class="obs-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- 19-Feature Vector Inspector -->
+          <div>
+            <div class="obs-subhead">Live 19-Feature Input Vector (Green = Direct Telemetry, Amber = Physics Proxy, Slate = Median Imputed)</div>
+            <div id="oml-feat-grid" class="oml-feat-grid" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      `;
+
+      this.mount.querySelector('#oml-btn-scan')?.addEventListener('click', () => this.callbacks.onTriggerMlScan?.());
+      this.mount.querySelector('#oml-btn-toggle')?.addEventListener('click', () => {
+        const cur = (this.callbacks.getMlDiagnostics?.() || this.latestState?.mlDiagnostics)?.enabled !== false;
+        this.callbacks.onUpdateMlConfig?.({ enabled: !cur });
+      });
+      this.mount.querySelector('#oml-mode-phys')?.addEventListener('click', () => {
+        this.callbacks.onUpdateMlConfig?.({ mode: 'physics_augmented' });
+      });
+      this.mount.querySelector('#oml-mode-dir')?.addEventListener('click', () => {
+        this.callbacks.onUpdateMlConfig?.({ mode: 'direct_only' });
+      });
+      this.mount.querySelector('#oml-btn-clear')?.addEventListener('click', () => {
+        this.callbacks.onUpdateMlConfig?.({ clearHistory: true });
+      });
+      this.mount.querySelector('#oml-btn-reset-th')?.addEventListener('click', () => {
+        this.callbacks.onUpdateMlConfig?.({ threshold: 0.415 });
+      });
+      const slider = this.mount.querySelector('#oml-thresh-slider');
+      slider?.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        this._set('oml-thresh-val', `${val.toFixed(1)}%`);
+      });
+      slider?.addEventListener('change', (e) => {
+        const val = Number(e.target.value) / 100;
+        this.callbacks.onUpdateMlConfig?.({ threshold: val });
+      });
+
+      this._renderMlStudioView(this.callbacks.getMlDiagnostics?.() || this.latestState?.mlDiagnostics);
     }
   }
 
@@ -487,6 +589,11 @@ export class ObservatoryViews {
 
     if (this.activeView === 'reports') {
       this._renderExecutiveReport();
+      return;
+    }
+
+    if (this.activeView === 'ml-fault-ai') {
+      this._renderMlStudioView(state.mlDiagnostics || this.callbacks.getMlDiagnostics?.());
     }
   }
 
@@ -875,5 +982,206 @@ export class ObservatoryViews {
     a.download = `scorpio-n-executive-report-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  _renderMlStudioView(ml) {
+    if (!this.mount) return;
+    const data = ml || {};
+    const st = data.status || 'STANDBY';
+    const probPct = Math.max(0, Math.min(100, (data.faultProbability ?? 0) * 100));
+    const emaPct = Math.max(0, Math.min(100, (data.smoothedProbability ?? data.faultProbability ?? 0) * 100));
+    const thresh = data.thresholdUsed ?? 0.415;
+    const threshPct = Math.max(5, Math.min(95, thresh * 100));
+
+    const badge = this.mount.querySelector('#oml-verdict-badge');
+    if (badge) {
+      badge.textContent = st;
+      badge.className = 'ml-badge ' + (
+        st === 'NORMAL' ? 'normal' : st === 'EARLY_WARNING' ? 'early' : st === 'FAULTY' ? 'faulty' : 'standby'
+      );
+    }
+
+    this._set('oml-bar-text', `Fault Probability: ${probPct.toFixed(1)}% | Normal: ${(100 - probPct).toFixed(1)}%`);
+    this._set('oml-early-note', data.earlyWarning
+      ? 'EARLY FAULT DETECTION: ML flagged anomaly BEFORE OBD-II DTC debounce confirmation!'
+      : st === 'OFFLINE'
+        ? 'Python ML sidecar (:8090) offline — deterministic OBD-II DTCs active'
+        : `Gate: ${data.operatingGate || 'STANDBY'} • Mode: ${data.mode || 'physics_augmented'}`);
+
+    const barFill = this.mount.querySelector('#oml-bar-fill');
+    if (barFill) {
+      barFill.style.width = `${probPct.toFixed(1)}%`;
+      barFill.classList.toggle('is-fault', st === 'FAULTY');
+      barFill.classList.toggle('is-warn', st === 'EARLY_WARNING');
+    }
+    const barThresh = this.mount.querySelector('#oml-bar-thresh');
+    if (barThresh) barThresh.style.left = `${threshPct.toFixed(1)}%`;
+
+    this._set('oml-thresh-val', `${threshPct.toFixed(1)}%`);
+    const slider = this.mount.querySelector('#oml-thresh-slider');
+    if (slider && document.activeElement !== slider) {
+      slider.value = threshPct.toFixed(1);
+    }
+
+    const mode = data.mode || 'physics_augmented';
+    this.mount.querySelector('#oml-mode-phys')?.classList.toggle('active', mode === 'physics_augmented');
+    this.mount.querySelector('#oml-mode-dir')?.classList.toggle('active', mode === 'direct_only');
+    const toggleBtn = this.mount.querySelector('#oml-btn-toggle');
+    if (toggleBtn) toggleBtn.textContent = data.enabled === false ? 'Resume Auto-ML' : 'Pause Auto-ML';
+
+    this._set('oml-kpi-label', data.label || 'Normal');
+    this._set('oml-kpi-ema', `${emaPct.toFixed(1)}%`);
+    this._set('oml-kpi-lead', data.mlLeadTimeMs != null ? `+${data.mlLeadTimeMs} ms` : (data.earlyWarning ? 'ACTIVE PRE-DTC' : '--'));
+    this._set('oml-kpi-ms', data.inferenceMs ? `${data.inferenceMs} ms` : '-- ms');
+
+    this._drawMlTimelineChart(data.history || [], thresh);
+    this._drawMlFeatureBarChart(data);
+    this._renderMlFeatureGrid(data);
+  }
+
+  _drawMlTimelineChart(history, threshold = 0.415) {
+    const canvas = this.mount?.querySelector('#oml-prob-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 34;
+    const padR = 10;
+    const padT = 12;
+    const padB = 22;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    // Grid & Y labels (0%, 50%, 100%)
+    ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+    ctx.fillStyle = '#8195a8';
+    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.lineWidth = 1;
+    [0, 0.5, 1.0].forEach((val) => {
+      const y = padT + (1 - val) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      ctx.fillText(`${Math.round(val * 100)}%`, 4, y + 3);
+    });
+
+    // Shaded danger band above threshold
+    const ty = padT + (1 - Math.max(0, Math.min(1, threshold))) * plotH;
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+    ctx.fillRect(padL, padT, plotW, Math.max(0, ty - padT));
+
+    // Threshold dashed line
+    ctx.strokeStyle = '#f59e0b';
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, ty);
+    ctx.lineTo(w - padR, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillText(`Thresh ${(threshold * 100).toFixed(1)}%`, padL + 6, Math.max(padT + 9, ty - 4));
+
+    if (!history || history.length < 2) {
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Start engine in Simulator (:3000) to stream live ML fault probabilities...', padL + 10, padT + plotH / 2);
+      return;
+    }
+
+    const drawSeries = (getter, color, width) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      history.forEach((pt, i) => {
+        const x = padL + (i / Math.max(1, history.length - 1)) * plotW;
+        const v = Math.max(0, Math.min(1, getter(pt)));
+        const y = padT + (1 - v) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    };
+
+    drawSeries((p) => p.faultProbability ?? 0, '#00e5ff', 1.8);
+    drawSeries((p) => p.emaProbability ?? p.faultProbability ?? 0, '#ef4444', 2.2);
+
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillText('Raw Prob', padL, h - 6);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillText('EMA Smooth', padL + 70, h - 6);
+  }
+
+  _drawMlFeatureBarChart(data) {
+    const canvas = this.mount?.querySelector('#oml-feat-bar-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const defaultImp = {
+      MAF: 0.1101,
+      CACOutTemp: 0.0723,
+      MAP: 0.0693,
+      NOxconcEx: 0.0688,
+      LPTOutTemp: 0.0667,
+      EGR_position_desired: 0.0657,
+      O2concEx: 0.0650,
+      InTemp: 0.0619,
+      TempCoEGR: 0.0591,
+      PrsEGR: 0.0511
+    };
+    const imps = data.modelInfo?.featureImportances || defaultImp;
+    const top10 = Object.entries(imps).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const directSet = new Set(data.directChannels || []);
+    const derivedSet = new Set(data.derivedChannels || []);
+    const maxImp = Math.max(0.12, ...top10.map(([, v]) => v));
+
+    const rowH = (h - 14) / Math.max(1, top10.length);
+    ctx.font = '9px JetBrains Mono, monospace';
+    top10.forEach(([name, val], idx) => {
+      const y = 7 + idx * rowH;
+      const barMaxW = w - 165;
+      const bw = (val / maxImp) * barMaxW;
+      const color = directSet.has(name) ? '#10b981' : derivedSet.has(name) ? '#f59e0b' : '#64748b';
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(name.slice(0, 18), 8, y + 10);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(118, y + 2, barMaxW, rowH - 5);
+
+      ctx.fillStyle = color;
+      ctx.fillRect(118, y + 2, Math.max(2, bw), rowH - 5);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`${(val * 100).toFixed(1)}%`, 124 + barMaxW, y + 10);
+    });
+  }
+
+  _renderMlFeatureGrid(data) {
+    const grid = this.mount?.querySelector('#oml-feat-grid');
+    if (!grid) return;
+    const vec = data.featureVector || {};
+    const keys = Object.keys(vec);
+    if (!keys.length) {
+      grid.innerHTML = `<div style="color:var(--text-muted);font-size:10px;grid-column:span 5;">No active feature frame captured yet.</div>`;
+      return;
+    }
+    const directSet = new Set(data.directChannels || []);
+    const derivedSet = new Set(data.derivedChannels || []);
+    grid.innerHTML = keys.map((k) => {
+      const srcCls = directSet.has(k) ? 'src-direct' : derivedSet.has(k) ? 'src-derived' : 'src-imputed';
+      const v = vec[k];
+      const disp = v === null || v === undefined ? 'MEDIAN (NaN)' : Number(v).toFixed(3);
+      return `
+        <div class="oml-feat-chip ${srcCls}">
+          <div class="oml-feat-name" title="${k}">${k}</div>
+          <div class="oml-feat-val">${disp}</div>
+        </div>
+      `;
+    }).join('');
   }
 }

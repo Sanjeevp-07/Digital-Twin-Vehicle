@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scorpio-N Digital Twin Observatory | Monitoring NOC</title>
+  <title>Scorpio-N Digital Twin Observatory | Monitoring NOC</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap"
     rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DEn_KVT1.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BV6Ttd6I.css">
+  <script type="module" crossorigin src="./assets/index-B1Xa03r8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-JErEfuFE.css">
 </head>
 
 <body>
@@ -35,6 +35,10 @@
       </div>
 
       <div class="connection-status">
+        <div class="status-pill ml-standby" id="ml-status-pill" title="Click to open ML Fault AI View" style="cursor:pointer;">
+          <span class="status-dot"></span>
+          <span id="ml-status-text">ML: STANDBY</span>
+        </div>
         <div class="status-pill offline" id="conn-status-pill">
           <span class="status-dot"></span>
           <span id="conn-status-text">AWAITING VEHICLE LINK</span>
@@ -202,6 +206,29 @@
           </div>
         </div>
 
+        <!-- ML Engine Fault Early-Warning Live Activity Card -->
+        <div class="card" id="ml-live-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>ML Engine Fault Predictor (RF AI)</span>
+              <span id="ml-live-badge" class="ml-badge standby">STANDBY</span>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button id="btn-ml-scan-live" class="viewport-btn" title="Run Immediate ML Inference">Scan</button>
+              <button id="btn-ml-open-view" class="viewport-btn" title="Open Full ML Predictor Studio">ML Studio</button>
+            </div>
+          </div>
+          <div class="ml-prob-row">
+            <span class="ml-prob-label" id="ml-live-prob-label">Fault Risk: 0.0%</span>
+            <span class="ml-prob-meta" id="ml-live-meta">Thresh: 41.5% • Lead: --</span>
+          </div>
+          <div class="ml-bar-track">
+            <div class="ml-bar-fill" id="ml-live-bar-fill" style="width:0%;"></div>
+            <div class="ml-bar-thresh" id="ml-live-bar-thresh" style="left:41.5%;" title="Fault Classification Threshold"></div>
+          </div>
+          <canvas id="ml-live-sparkline" class="canvas-chart" width="388" height="54" style="margin-top:6px;"></canvas>
+        </div>
+
         <!-- OBD-II Diagnostic Trouble Codes (DTCs) Scanner -->
         <div class="card" style="flex:1;">
           <div class="card-header">
@@ -331,7 +358,7 @@
 
     <footer id="twin-disclaimer-footer"></footer>
   </div>
-
+
 </body>
 
 </html>

@@ -55,24 +55,34 @@ echo    Launching Connected Vehicle & Digital Twin Ecosystem...
 echo ======================================================================
 echo.
 
-:: 4. Launch Cloud Telematics Broker & Health Backend (Port 8085)
-echo [1/3] Starting AdrenoX Cloud Telematics Broker (Port 8085)...
+:: 4. Launch Python ML Engine Fault Predictor Sidecar (Port 8090) if Python exists
+where python >nul 2>nul
+if %errorlevel% equ 0 (
+    echo [1/4] Starting Python ML Engine Fault Predictor Sidecar (Port 8090^)...
+    start "ML Fault Predictor Sidecar (Port 8090)" cmd /k "cd /d ""%~dp0ml"" && python inference_service.py"
+    timeout /t 2 /nobreak >nul
+) else (
+    echo [WARN] Python not found on PATH. ML Sidecar ^(Port 8090^) skipped; rule-based DTCs active.
+)
+
+:: 5. Launch Cloud Telematics Broker & Health Backend (Port 8085)
+echo [2/4] Starting AdrenoX Cloud Telematics Broker (Port 8085)...
 start "AdrenoX Cloud Backend (Port 8085)" cmd /k "cd /d ""%~dp0Digital Twin"" && node server/cloud-backend.js"
 timeout /t 2 /nobreak >nul
 
-:: 5. Launch Virtual Car Simulator (Port 3000)
-echo [2/3] Starting Virtual Car Simulator (Port 3000)...
+:: 6. Launch Virtual Car Simulator (Port 3000)
+echo [3/4] Starting Virtual Car Simulator (Port 3000)...
 start "Virtual Car Simulator (Port 3000)" cmd /k "cd /d ""%~dp0"" && npx vite --port 3000 --host"
 timeout /t 2 /nobreak >nul
 
-:: 6. Launch Digital Twin Monitoring Observatory (Port 3001)
-echo [3/3] Starting Cloud Digital Twin Dashboard (Port 3001)...
+:: 7. Launch Digital Twin Monitoring Observatory (Port 3001)
+echo [4/4] Starting Cloud Digital Twin Dashboard (Port 3001)...
 start "Digital Twin Observatory (Port 3001)" cmd /k "cd /d ""%~dp0Digital Twin"" && npx vite --port 3001 --host"
 timeout /t 2 /nobreak >nul
 
-:: 7. Open Browser
+:: 8. Open Browser
 echo.
-echo [4/4] Opening both dashboards side-by-side in your default browser...
+echo [DONE] Opening both dashboards side-by-side in your default browser...
 start http://localhost:3000
 start http://localhost:3001
 
@@ -82,6 +92,7 @@ echo    ALL SYSTEMS OPERATIONAL!
 echo    - Scorpio-N Simulator:   http://localhost:3000
 echo    - AdrenoX Digital Twin:  http://localhost:3001
 echo    - Telematics WebSocket:  ws://localhost:8085
+echo    - ML Fault AI Sidecar:   http://127.0.0.1:8090/health
 echo ======================================================================
 echo You can keep this window open or close it. Press any key to exit.
 pause >nul

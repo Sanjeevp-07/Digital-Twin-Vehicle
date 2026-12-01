@@ -21,6 +21,8 @@
     "simulatorPort": 3000,
     "observatoryPort": 3001,
     "backendPort": 8085,
+    "mlPort": 8090,
+    "mlServiceUrl": "http://127.0.0.1:8090",
     "backendPortNote": "Set PORT=8080 if TCP 8080 is free; Windows host excludes 8080 so default is 8085."
   },
   "kiosk": {

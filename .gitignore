@@ -1,0 +1,11 @@
+# Large ML model binaries & archives (exceed GitHub 100 MB limit; keep locally)
+*.pkl
+*.zip
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Runtime telemetry session logs
+Digital Twin/server/data/*.jsonl

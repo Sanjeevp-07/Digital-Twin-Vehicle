@@ -54,8 +54,13 @@ class DigitalTwinApp {
         }
       },
       onLoadServerSession: () => this._syncServerSession?.(),
-      getSelectedVin: () => this.selectedVehicleId
+      getSelectedVin: () => this.selectedVehicleId,
+      getMlDiagnostics: () => this.mlDiagnostics,
+      onTriggerMlScan: () => this._triggerMlScan?.(),
+      onUpdateMlConfig: (cfg) => this._updateMlConfig?.(cfg)
     });
+    this.mlDiagnostics = null;
+    this._lastMlStatus = null;
     this._lastFlowUpdate = Date.now();
     this._lastFleetPoll = 0;
 
@@ -136,6 +141,7 @@ class DigitalTwinApp {
             const data = JSON.parse(event.data);
             if (data.type === 'TELEMETRY_STREAM') {
               if (!data.vehicleId || data.vehicleId === this.selectedVehicleId) {
+                const mlSnap = data.mlDiagnostics || (data.mlSummary && this.mlDiagnostics ? { ...this.mlDiagnostics, ...data.mlSummary } : data.mlSummary);
                 this.handleTelemetryFrame(
                   data.payload,
                   data.health,
@@ -143,11 +149,19 @@ class DigitalTwinApp {
                   data.streamStats,
                   data.rul,
                   data.pendingDTCs,
-                  data.dtcHistory
+                  data.dtcHistory,
+                  mlSnap
                 );
+              }
+            } else if (data.type === 'ML_PREDICTION_UPDATE') {
+              if (!data.vehicleId || data.vehicleId === this.selectedVehicleId) {
+                this.updateMlDiagnostics(data.mlDiagnostics);
               }
             } else if (data.type === 'INITIAL_STATE_SHADOW') {
               this.diag.logTerminal(`State Shadow Loaded [VIN: ${data.shadow.vin}]`, 'highlight');
+              if (data.shadow.mlDiagnostics) {
+                this.updateMlDiagnostics(data.shadow.mlDiagnostics);
+              }
               if (data.shadow.telemetry) {
                 this.handleTelemetryFrame(
                   data.shadow.telemetry,
@@ -156,7 +170,8 @@ class DigitalTwinApp {
                   data.shadow.streamStats,
                   data.shadow.rul,
                   data.shadow.pendingDTCs,
-                  data.shadow.dtcHistory
+                  data.shadow.dtcHistory,
+                  data.shadow.mlDiagnostics
                 );
               }
             } else if (data.type === 'VEHICLE_CONNECTED') {
@@ -215,8 +230,11 @@ class DigitalTwinApp {
     }
   }
 
-  handleTelemetryFrame(t, health, activeDTCs, streamStats, rul = null, pendingDTCs = [], dtcHistory = []) {
+  handleTelemetryFrame(t, health, activeDTCs, streamStats, rul = null, pendingDTCs = [], dtcHistory = [], mlDiagnostics = null) {
     if (!t) return;
+    if (mlDiagnostics) {
+      this.updateMlDiagnostics(mlDiagnostics);
+    }
     if (!this.replayMode) {
       this.localRecordedFrames.push({
         telemetry: t,
@@ -287,7 +305,8 @@ class DigitalTwinApp {
       rul: clientRulFallback,
       activeDTCs: activeDTCs || [],
       pendingDTCs: pendingDTCs || [],
-      dtcHistory: dtcHistory || []
+      dtcHistory: dtcHistory || [],
+      mlDiagnostics: this.mlDiagnostics
     }, fDt);
 
     if (health) this.diag.updateHealthMatrix(health);
@@ -381,6 +400,138 @@ class DigitalTwinApp {
     document.getElementById('pm-brake-mm').innerText = `${brakeMm} mm`;
   }
 
+  updateMlDiagnostics(ml) {
+    if (!ml) return;
+    this.mlDiagnostics = ml;
+
+    const pill = document.getElementById('ml-status-pill');
+    const pillText = document.getElementById('ml-status-text');
+    const liveBadge = document.getElementById('ml-live-badge');
+    const probLabel = document.getElementById('ml-live-prob-label');
+    const metaEl = document.getElementById('ml-live-meta');
+    const barFill = document.getElementById('ml-live-bar-fill');
+    const barThresh = document.getElementById('ml-live-bar-thresh');
+
+    const probPct = Math.max(0, Math.min(100, (ml.faultProbability ?? 0) * 100));
+    const threshPct = Math.max(5, Math.min(95, (ml.thresholdUsed ?? 0.415) * 100));
+    const st = ml.status || 'STANDBY';
+
+    let pillCls = 'status-pill ml-standby';
+    let badgeCls = 'ml-badge standby';
+    let badgeTxt = st;
+    if (st === 'NORMAL') {
+      pillCls = 'status-pill ml-normal';
+      badgeCls = 'ml-badge normal';
+      badgeTxt = 'NORMAL';
+    } else if (st === 'EARLY_WARNING') {
+      pillCls = 'status-pill ml-early';
+      badgeCls = 'ml-badge early';
+      badgeTxt = 'EARLY FAULT WARN';
+    } else if (st === 'FAULTY') {
+      pillCls = 'status-pill ml-faulty';
+      badgeCls = 'ml-badge faulty';
+      badgeTxt = 'FAULTY';
+    } else if (st === 'OFFLINE' || st === 'DISABLED') {
+      pillCls = 'status-pill ml-offline';
+      badgeCls = 'ml-badge standby';
+      badgeTxt = st;
+    }
+
+    if (pill) pill.className = pillCls;
+    if (pillText) {
+      pillText.innerText = st === 'STANDBY' || st === 'OFFLINE' || st === 'DISABLED'
+        ? `ML: ${st}`
+        : `ML: ${ml.label || st} (${probPct.toFixed(0)}%)`;
+    }
+    if (liveBadge) {
+      liveBadge.className = badgeCls;
+      liveBadge.innerText = badgeTxt;
+    }
+    if (probLabel) {
+      const normalPct = (100 - probPct).toFixed(1);
+      probLabel.innerText = `Fault Risk: ${probPct.toFixed(1)}% (Normal: ${normalPct}%)`;
+    }
+    if (metaEl) {
+      const leadTxt = ml.mlLeadTimeMs != null ? `+${ml.mlLeadTimeMs}ms lead` : (ml.earlyWarning ? 'Pre-DTC Alert' : `${ml.inferenceMs || 0}ms`);
+      metaEl.innerText = `Thresh: ${threshPct.toFixed(1)}% • ${leadTxt}`;
+    }
+    if (barFill) {
+      barFill.style.width = `${probPct.toFixed(1)}%`;
+      barFill.classList.toggle('is-fault', st === 'FAULTY');
+      barFill.classList.toggle('is-warn', st === 'EARLY_WARNING');
+    }
+    if (barThresh) {
+      barThresh.style.left = `${threshPct.toFixed(1)}%`;
+    }
+
+    this._drawMlSparkline(ml.history || [], ml.thresholdUsed ?? 0.415);
+
+    if (st !== this._lastMlStatus && (st === 'EARLY_WARNING' || st === 'FAULTY' || (this._lastMlStatus === 'FAULTY' && st === 'NORMAL'))) {
+      const logType = st === 'NORMAL' ? 'highlight' : 'alert';
+      const note = st === 'EARLY_WARNING'
+        ? `ML EARLY WARNING: Fault risk ${probPct.toFixed(1)}% detected BEFORE DTC confirmation`
+        : st === 'FAULTY'
+          ? `ML ENGINE FAULT: RandomForest classified FAULTY (${probPct.toFixed(1)}%)`
+          : `ML ENGINE RECOVERY: Fault risk returned to NORMAL (${probPct.toFixed(1)}%)`;
+      this.diag.logTerminal(note, logType);
+    }
+    this._lastMlStatus = st;
+
+    if (this.views && this.views.activeView === 'ml-fault-ai') {
+      this.views.update({
+        ...(this.views.latestState || {}),
+        mlDiagnostics: this.mlDiagnostics
+      });
+    }
+  }
+
+  _drawMlSparkline(history, threshold = 0.415) {
+    const canvas = document.getElementById('ml-live-sparkline');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle threshold guide
+    const ty = h - 5 - Math.max(0, Math.min(1, threshold)) * (h - 10);
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, ty);
+    ctx.lineTo(w, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (!history || history.length < 2) {
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillText('Awaiting ML inference stream...', 10, h / 2 + 3);
+      return;
+    }
+
+    const n = history.length;
+    ctx.beginPath();
+    ctx.strokeStyle = '#00e5ff';
+    ctx.lineWidth = 1.8;
+    history.forEach((pt, i) => {
+      const x = (i / Math.max(1, n - 1)) * (w - 8) + 4;
+      const y = h - 5 - Math.max(0, Math.min(1, pt.faultProbability ?? 0)) * (h - 10);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const last = history[n - 1];
+    const lx = w - 4;
+    const ly = h - 5 - Math.max(0, Math.min(1, last.faultProbability ?? 0)) * (h - 10);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = (last.faultProbability ?? 0) >= threshold ? '#ef4444' : '#10b981';
+    ctx.fill();
+  }
+
   initUIControls() {
     const camBtns = [
       { id: 'btn-cam-iso', name: 'iso' },
@@ -410,6 +561,46 @@ class DigitalTwinApp {
     }
 
     const port = branding.network.backendPort || 8085;
+    this._triggerMlScan = async () => {
+      try {
+        const res = await fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/ml-diagnostics/predict`, {
+          method: 'POST'
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.mlDiagnostics) this.updateMlDiagnostics(d.mlDiagnostics);
+          this.diag.logTerminal('On-demand ML fault scan completed.', 'highlight');
+        }
+      } catch (_e) {
+        this.diag.logTerminal('ML backend unreachable for immediate scan.', 'alert');
+      }
+    };
+    this._updateMlConfig = async (cfg) => {
+      try {
+        const res = await fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/ml-diagnostics/config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cfg)
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d.mlDiagnostics) this.updateMlDiagnostics(d.mlDiagnostics);
+        }
+      } catch (_e) {
+        // Offline
+      }
+    };
+
+    document.getElementById('ml-status-pill')?.addEventListener('click', () => {
+      this.views?.setView('ml-fault-ai');
+    });
+    document.getElementById('btn-ml-open-view')?.addEventListener('click', () => {
+      this.views?.setView('ml-fault-ai');
+    });
+    document.getElementById('btn-ml-scan-live')?.addEventListener('click', () => {
+      this._triggerMlScan?.();
+    });
+
     document.getElementById('btn-clear-dtcs')?.addEventListener('click', async () => {
       this.diag.updateDTCList([]);
       const dtcCountBadge = document.getElementById('dtc-count-badge');
@@ -519,18 +710,20 @@ class DigitalTwinApp {
         const vinLabel = document.getElementById('twin-vin-label');
         if (vinLabel) vinLabel.textContent = `VIN: ${this.selectedVehicleId}`;
         try {
-          const [stRes, hRes, rRes, dRes] = await Promise.all([
+          const [stRes, hRes, rRes, dRes, mlRes] = await Promise.all([
             fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/state`),
             fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/health`),
             fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/rul`),
-            fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/dtcs`)
+            fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/dtcs`),
+            fetch(`http://localhost:${port}/api/v1/vehicles/${this.selectedVehicleId}/ml-diagnostics`)
           ]);
           if (stRes.ok) {
             const st = await stRes.json();
             const h = hRes.ok ? (await hRes.json()).health : null;
             const r = rRes.ok ? (await rRes.json()).rul : null;
             const d = dRes.ok ? await dRes.json() : {};
-            this.handleTelemetryFrame(st.telemetry, h, d.activeDTCs, st.streamStats, r, d.pendingDTCs, d.dtcHistory);
+            const mlJson = mlRes.ok ? await mlRes.json() : {};
+            this.handleTelemetryFrame(st.telemetry, h, d.activeDTCs, st.streamStats, r, d.pendingDTCs, d.dtcHistory, mlJson.mlDiagnostics);
           }
         } catch (_err) {
           // Offline mode

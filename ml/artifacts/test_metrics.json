@@ -1,0 +1,12 @@
+{
+  "classification_mode": "binary",
+  "model_name": "RandomForest_Tuned",
+  "optimal_threshold": 0.415,
+  "accuracy": 0.8002,
+  "balanced_accuracy": 0.7103,
+  "precision_faulty": 0.7724,
+  "recall_faulty": 0.9892,
+  "f1_faulty": 0.8675,
+  "roc_auc": 0.961,
+  "pr_auc": 0.9813
+}

@@ -66,9 +66,30 @@
     },
     "/api/v1/report/{id}": {
       "get": {
-        "summary": "Generate structured KPI, DTC and RUL executive summary JSON report",
+        "summary": "Generate structured KPI, DTC, RUL and ML Engine Fault executive summary JSON report",
         "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
         "responses": { "200": { "description": "Vehicle diagnostic report" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/ml-diagnostics": {
+      "get": {
+        "summary": "Get real-time ML Engine Fault Predictor status, probability history and feature telemetry",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "ML engine fault diagnostic state" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/ml-diagnostics/predict": {
+      "post": {
+        "summary": "Trigger an immediate on-demand ML engine fault inference snapshot",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated ML diagnostic state" } }
+      }
+    },
+    "/api/v1/vehicles/{id}/ml-diagnostics/config": {
+      "post": {
+        "summary": "Configure ML predictor mode, probability threshold or clear history",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Updated ML config & diagnostic state" } }
       }
     },
     "/api/v1/spec": {

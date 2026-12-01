@@ -34,6 +34,10 @@
       </div>
 
       <div class="connection-status">
+        <div class="status-pill ml-standby" id="ml-status-pill" title="Click to open ML Fault AI View" style="cursor:pointer;">
+          <span class="status-dot"></span>
+          <span id="ml-status-text">ML: STANDBY</span>
+        </div>
         <div class="status-pill offline" id="conn-status-pill">
           <span class="status-dot"></span>
           <span id="conn-status-text">AWAITING VEHICLE LINK</span>
@@ -199,6 +203,29 @@
               <span class="t-val" id="sensor-battery">12.6 V</span>
             </div>
           </div>
+        </div>
+
+        <!-- ML Engine Fault Early-Warning Live Activity Card -->
+        <div class="card" id="ml-live-card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>ML Engine Fault Predictor (RF AI)</span>
+              <span id="ml-live-badge" class="ml-badge standby">STANDBY</span>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <button id="btn-ml-scan-live" class="viewport-btn" title="Run Immediate ML Inference">Scan</button>
+              <button id="btn-ml-open-view" class="viewport-btn" title="Open Full ML Predictor Studio">ML Studio</button>
+            </div>
+          </div>
+          <div class="ml-prob-row">
+            <span class="ml-prob-label" id="ml-live-prob-label">Fault Risk: 0.0%</span>
+            <span class="ml-prob-meta" id="ml-live-meta">Thresh: 41.5% • Lead: --</span>
+          </div>
+          <div class="ml-bar-track">
+            <div class="ml-bar-fill" id="ml-live-bar-fill" style="width:0%;"></div>
+            <div class="ml-bar-thresh" id="ml-live-bar-thresh" style="left:41.5%;" title="Fault Classification Threshold"></div>
+          </div>
+          <canvas id="ml-live-sparkline" class="canvas-chart" width="388" height="54" style="margin-top:6px;"></canvas>
         </div>
 
         <!-- OBD-II Diagnostic Trouble Codes (DTCs) Scanner -->

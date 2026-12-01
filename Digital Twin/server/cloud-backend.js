@@ -9,6 +9,7 @@ import { ReplayStore } from './replay-store.js';
 import { FleetManager } from './fleet.js';
 import { attachWebSocketGateway } from './ws-gateway.js';
 import { buildApiRouter } from './api.js';
+import { MlDiagnosticsClient } from './ml-client.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,16 +37,35 @@ export function createCloudBackend({ persistJsonl = true } = {}) {
     maxFramesPerSession: 2000,
     persistJsonl
   });
+  const mlClient = process.env.DISABLE_ML_CLIENT === '1'
+    ? null
+    : new MlDiagnosticsClient({
+        baseUrl: branding?.network?.mlServiceUrl || `http://127.0.0.1:${branding?.network?.mlPort || 8090}`,
+        intervalMs: 1000,
+        timeoutMs: 600
+      });
+
   const fleet = new FleetManager({
     vehicleSpec,
     dtcRegistry,
     branding,
-    replayStore
+    replayStore,
+    mlClient
   });
 
   let gateway = null;
   if (process.env.DISABLE_WS_GATEWAY !== '1') {
     gateway = attachWebSocketGateway({ server, port: PORT, fleet, replayStore });
+  }
+
+  if (mlClient && gateway) {
+    fleet.setMlBroadcastCallback((shadow, mlDiagnostics) => {
+      gateway.broadcastToDashboards({
+        type: 'ML_PREDICTION_UPDATE',
+        vehicleId: shadow.vin,
+        mlDiagnostics
+      });
+    });
   }
 
   const apiRouter = buildApiRouter({
@@ -55,11 +75,12 @@ export function createCloudBackend({ persistJsonl = true } = {}) {
     dtcRegistry,
     telemetrySchema,
     openapiSpec,
+    mlClient,
     broadcastToDashboards: gateway ? gateway.broadcastToDashboards : null
   });
   app.use('/api', apiRouter);
 
-  return { app, server, fleet, replayStore, gateway, port: PORT };
+  return { app, server, fleet, replayStore, gateway, mlClient, port: PORT };
 }
 
 // Start listener only when executed directly (allows unit/contract tests to import cleanly)

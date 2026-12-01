@@ -75,6 +75,17 @@ export function attachWebSocketGateway({ server, port, fleet, replayStore }) {
         if (msg.type === 'TELEMETRY_FRAME' && msg.payload) {
           const shadow = fleet.ingestTelemetry(msg.vehicleId || vehicleId, msg.payload);
           if (shadow) {
+            const mlCompact = shadow.mlDiagnostics
+              ? {
+                  status: shadow.mlDiagnostics.status,
+                  label: shadow.mlDiagnostics.label,
+                  faultProbability: shadow.mlDiagnostics.faultProbability,
+                  smoothedProbability: shadow.mlDiagnostics.smoothedProbability,
+                  thresholdUsed: shadow.mlDiagnostics.thresholdUsed,
+                  earlyWarning: shadow.mlDiagnostics.earlyWarning,
+                  mlLeadTimeMs: shadow.mlDiagnostics.mlLeadTimeMs
+                }
+              : null;
             broadcastToDashboards({
               type: 'TELEMETRY_STREAM',
               vehicleId: shadow.vin,
@@ -84,7 +95,8 @@ export function attachWebSocketGateway({ server, port, fleet, replayStore }) {
               activeDTCs: shadow.activeDTCs,
               pendingDTCs: shadow.pendingDTCs,
               dtcHistory: shadow.dtcHistory,
-              streamStats: shadow.streamStats
+              streamStats: shadow.streamStats,
+              mlSummary: mlCompact
             });
           }
         }

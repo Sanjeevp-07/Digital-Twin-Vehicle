@@ -3,7 +3,7 @@ import express from 'express';
 /**
  * Backend v3 REST API Router (Section 12)
  */
-export function buildApiRouter({ fleet, replayStore, vehicleSpec, dtcRegistry, telemetrySchema, openapiSpec, broadcastToDashboards }) {
+export function buildApiRouter({ fleet, replayStore, vehicleSpec, dtcRegistry, telemetrySchema, openapiSpec, mlClient = null, broadcastToDashboards }) {
   const router = express.Router();
 
   // Optional token auth (off by default for zero-install local demo)
@@ -86,6 +86,52 @@ export function buildApiRouter({ fleet, replayStore, vehicleSpec, dtcRegistry, t
     res.json({ vin: entry.shadow.vin, rul: entry.shadow.rul });
   });
 
+  router.get('/v1/vehicles/:id/ml-diagnostics', async (req, res) => {
+    const entry = fleet.getVehicle(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'Vehicle not found' });
+    const sidecarHealth = mlClient ? await mlClient.checkHealth(false) : { status: 'DISABLED', model_loaded: false };
+    res.json({
+      vin: entry.shadow.vin,
+      sidecarHealth,
+      config: mlClient ? mlClient.config : null,
+      mlDiagnostics: entry.shadow.mlDiagnostics
+    });
+  });
+
+  router.post('/v1/vehicles/:id/ml-diagnostics/predict', async (req, res) => {
+    const entry = fleet.getVehicle(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'Vehicle not found' });
+    if (!mlClient) return res.status(503).json({ error: 'ML client disabled' });
+    const diag = await mlClient.runImmediate(entry);
+    if (broadcastToDashboards && diag) {
+      broadcastToDashboards({
+        type: 'ML_PREDICTION_UPDATE',
+        vehicleId: entry.shadow.vin,
+        mlDiagnostics: diag
+      });
+    }
+    res.json({ vin: entry.shadow.vin, mlDiagnostics: diag });
+  });
+
+  router.post('/v1/vehicles/:id/ml-diagnostics/config', async (req, res) => {
+    const entry = fleet.getVehicle(req.params.id);
+    if (!entry) return res.status(404).json({ error: 'Vehicle not found' });
+    if (!mlClient) return res.status(503).json({ error: 'ML client disabled' });
+    if (req.body?.clearHistory) {
+      mlClient.clearHistory(entry.shadow.vin);
+    }
+    const config = mlClient.setConfig(req.body || {});
+    const diag = await mlClient.runImmediate(entry);
+    if (broadcastToDashboards && diag) {
+      broadcastToDashboards({
+        type: 'ML_PREDICTION_UPDATE',
+        vehicleId: entry.shadow.vin,
+        mlDiagnostics: diag
+      });
+    }
+    res.json({ vin: entry.shadow.vin, config, mlDiagnostics: diag });
+  });
+
   router.get('/v1/sessions', (_req, res) => {
     res.json({ sessions: replayStore ? replayStore.listSessions() : [] });
   });
@@ -120,7 +166,8 @@ export function buildApiRouter({ fleet, replayStore, vehicleSpec, dtcRegistry, t
       health: s.health,
       rul: s.rul,
       activeDTCs: s.activeDTCs,
-      dtcHistoryCount: s.dtcHistory.length
+      dtcHistoryCount: s.dtcHistory.length,
+      mlDiagnostics: s.mlDiagnostics
     });
   });
 

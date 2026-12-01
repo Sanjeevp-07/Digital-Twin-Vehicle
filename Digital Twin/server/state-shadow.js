@@ -143,6 +143,30 @@ export function createVehicleShadow({ vin, vehicleSpec, branding, variantKey, co
       oilServiceKmRemaining: 10000,
       brakePadThicknessMm: 12.0,
       coolantLifeDaysRemaining: 365
+    },
+    mlDiagnostics: {
+      status: 'STANDBY',
+      sidecarOnline: false,
+      enabled: true,
+      mode: 'physics_augmented',
+      prediction: 0,
+      label: 'Normal',
+      earlyWarning: false,
+      mlLeadTimeMs: null,
+      faultProbability: 0,
+      normalProbability: 1,
+      smoothedProbability: 0,
+      thresholdUsed: 0.415,
+      inferenceMs: 0,
+      operatingGate: 'STANDBY_ENGINE_OFF',
+      directChannels: [],
+      derivedChannels: [],
+      imputedChannels: [],
+      featureVector: {},
+      rawSnapshot: {},
+      modelInfo: null,
+      history: [],
+      updatedAt: 0
     }
   };
 }

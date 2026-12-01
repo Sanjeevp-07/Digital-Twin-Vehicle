@@ -1,0 +1,209 @@
+{
+  "data_source": "/content/processed/main_df_standardized.parquet",
+  "trained_at_utc": "2026-11-30T23:37:17.298578+00:00",
+  "sklearn_version": "1.6.1",
+  "classification_mode": "binary",
+  "model_name": "RandomForest_Tuned",
+  "label_map": {
+    "0": "Normal",
+    "1": "Faulty"
+  },
+  "optimal_threshold": 0.415,
+  "drive_cycles_seen": [
+    "Cycle_ECE",
+    "Cycle_EUDC",
+    "Cycle_FTP72",
+    "Cycle_HWFET",
+    "Cycle_Japan1015",
+    "Cycle_Japan11",
+    "Cycle_LA92DDS",
+    "Cycle_NEDC",
+    "Cycle_RDE_Aachen",
+    "Cycle_RDE_Aachen_inv",
+    "Cycle_RDE_Eifel",
+    "Cycle_RDE_Eifel2",
+    "Cycle_UDDS",
+    "Cycle_US06m",
+    "Cycle_WLTC"
+  ],
+  "fault_types_seen": [
+    "EGVClog_10",
+    "EGVClog_20",
+    "EGVClog_30",
+    "Healthy",
+    "MAFLowDrift_70",
+    "MAFLowDrift_80",
+    "MAFLowDrift_90",
+    "MAPLowDrift_70",
+    "MAPLowDrift_80",
+    "MAPLowDrift_90"
+  ],
+  "features": [
+    "TempEGR",
+    "HPCInPrs",
+    "EngRPM",
+    "ExPrs",
+    "CACOutTemp",
+    "MAF",
+    "EngTq",
+    "O2concEx",
+    "TempCoEGR",
+    "ExTemp",
+    "InThrPos",
+    "NOxconcEx",
+    "PrsEGR",
+    "HPCOutTemp",
+    "InTemp",
+    "LPTOutTemp",
+    "MAP",
+    "EGR_position_desired",
+    "flag"
+  ],
+  "feature_stats": {
+    "TempEGR": {
+      "min": -2.0644,
+      "p05": -1.1293,
+      "median": -0.1122,
+      "p95": 1.5654,
+      "max": 2.2687
+    },
+    "HPCInPrs": {
+      "min": -0.9138,
+      "p05": -0.9048,
+      "median": -0.3131,
+      "p95": 2.4061,
+      "max": 4.0649
+    },
+    "EngRPM": {
+      "min": -1.8183,
+      "p05": -1.8183,
+      "median": 0.0812,
+      "p95": 2.0043,
+      "max": 2.5446
+    },
+    "ExPrs": {
+      "min": -1.0378,
+      "p05": -1.0368,
+      "median": -0.2007,
+      "p95": 3.0513,
+      "max": 8.7529
+    },
+    "CACOutTemp": {
+      "min": -5.0591,
+      "p05": -1.375,
+      "median": 0.1832,
+      "p95": 2.1641,
+      "max": 7.576
+    },
+    "MAF": {
+      "min": -2.4722,
+      "p05": -1.023,
+      "median": -0.2847,
+      "p95": 2.8779,
+      "max": 5.933
+    },
+    "EngTq": {
+      "min": -1.4366,
+      "p05": -0.8632,
+      "median": -0.2418,
+      "p95": 1.9176,
+      "max": 3.6671
+    },
+    "O2concEx": {
+      "min": -2.3435,
+      "p05": -1.3991,
+      "median": 0.0692,
+      "p95": 1.0886,
+      "max": 1.6727
+    },
+    "TempCoEGR": {
+      "min": -2.0889,
+      "p05": -0.8477,
+      "median": -0.3948,
+      "p95": 1.5452,
+      "max": 6.9267
+    },
+    "ExTemp": {
+      "min": -2.3375,
+      "p05": -1.1088,
+      "median": -0.0476,
+      "p95": 1.6593,
+      "max": 3.1547
+    },
+    "InThrPos": {
+      "min": -2.5904,
+      "p05": -1.8247,
+      "median": -0.0469,
+      "p95": 0.9657,
+      "max": 0.9657
+    },
+    "NOxconcEx": {
+      "min": -0.918,
+      "p05": -0.918,
+      "median": -0.0101,
+      "p95": 2.4603,
+      "max": 9.8093
+    },
+    "PrsEGR": {
+      "min": -1.0378,
+      "p05": -1.0368,
+      "median": -0.2007,
+      "p95": 3.0513,
+      "max": 8.7529
+    },
+    "HPCOutTemp": {
+      "min": -1.5947,
+      "p05": -1.243,
+      "median": -0.0781,
+      "p95": 2.2558,
+      "max": 4.7194
+    },
+    "InTemp": {
+      "min": -2.4517,
+      "p05": -1.2935,
+      "median": -0.299,
+      "p95": 1.4287,
+      "max": 5.5841
+    },
+    "LPTOutTemp": {
+      "min": -2.8339,
+      "p05": -1.0592,
+      "median": 0.0445,
+      "p95": 1.4493,
+      "max": 3.2695
+    },
+    "MAP": {
+      "min": -2.5073,
+      "p05": -0.9062,
+      "median": -0.4588,
+      "p95": 2.1744,
+      "max": 4.029
+    },
+    "EGR_position_desired": {
+      "min": 0.0,
+      "p05": 0.0,
+      "median": 17.6598,
+      "p95": 75.0,
+      "max": 75.0
+    },
+    "flag": {
+      "min": 1.0,
+      "p05": 1.0,
+      "median": 1.0,
+      "p95": 1.0,
+      "max": 1.0
+    }
+  },
+  "test_metrics": {
+    "classification_mode": "binary",
+    "model_name": "RandomForest_Tuned",
+    "optimal_threshold": 0.415,
+    "accuracy": 0.8002,
+    "balanced_accuracy": 0.7103,
+    "precision_faulty": 0.7724,
+    "recall_faulty": 0.9892,
+    "f1_faulty": 0.8675,
+    "roc_auc": 0.961,
+    "pr_auc": 0.9813
+  }
+}

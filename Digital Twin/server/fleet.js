@@ -9,11 +9,13 @@ import { computeRulMetrics } from './rul-engine.js';
  * Holds the live primary Scorpio-N simulator unit plus 2 synthetic/replayed fleet units.
  */
 export class FleetManager {
-  constructor({ vehicleSpec, dtcRegistry, branding, replayStore }) {
+  constructor({ vehicleSpec, dtcRegistry, branding, replayStore, mlClient = null }) {
     this.vehicleSpec = vehicleSpec;
     this.dtcRegistry = dtcRegistry;
     this.branding = branding;
     this.replayStore = replayStore;
+    this.mlClient = mlClient;
+    this.onMlUpdate = null;
     this.vehicles = new Map();
 
     this.primaryId = branding.vinDemo || 'MA1N2SCORPION0001';
@@ -115,6 +117,10 @@ export class FleetManager {
     this.vehicles.set(id, { shadow, ffStore, dtcEngine });
   }
 
+  setMlBroadcastCallback(fn) {
+    this.onMlUpdate = fn;
+  }
+
   getVehicle(id = this.primaryId) {
     return this.vehicles.get(id) || this.vehicles.get(this.primaryId);
   }
@@ -134,7 +140,10 @@ export class FleetManager {
       activeDtcCount: shadow.activeDTCs.length,
       speedKmh: shadow.telemetry.speedKmh,
       rpm: shadow.telemetry.rpm,
-      lastHeartbeat: shadow.lastHeartbeat
+      lastHeartbeat: shadow.lastHeartbeat,
+      mlStatus: shadow.mlDiagnostics?.status || 'STANDBY',
+      mlLabel: shadow.mlDiagnostics?.label || 'Normal',
+      mlFaultProb: shadow.mlDiagnostics?.faultProbability ?? 0
     }));
   }
 
@@ -156,6 +165,9 @@ export class FleetManager {
 
     if (this.replayStore) {
       this.replayStore.appendFrame(entry.shadow.vin, entry.shadow.telemetry, diag.activeDTCs);
+    }
+    if (this.mlClient) {
+      this.mlClient.scheduleInference(entry, this.onMlUpdate);
     }
     return entry.shadow;
   }
