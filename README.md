@@ -1,3 +1,4 @@
+git add README.md<<<<<<< HEAD
 # Mahindra Scorpio-N Connected Vehicle Simulator & Cloud Digital Twin
 
 A commercial-grade 3D WebGL vehicle engineering simulator (`Port 3000`) paired with a strictly monitoring-only Cloud Digital Twin Observatory (`Port 3001` & Backend `Port 8085` / `PORT=8080`), connected over WebSocket (`ws`) + `BroadcastChannel` (`schemaVersion: 3`).
@@ -36,3 +37,6 @@ See [HOW_TO_RUN.md](./HOW_TO_RUN.md), [EXECUTIVE_SUMMARY.md](./EXECUTIVE_SUMMARY
 - **Camera & View:** `1–5` (Presets), `X` (Exploded Assembly), `Mouse Drag / Wheel` (Orbit/Pan/Zoom)
 - **Presenter / Debug:** `Shift+D` (Fault Injector & Scenario Player), `F3` (FPS & Quality Tier), `F8` (Kiosk Mode), `R` (Reset Clean State)
 - **Digital Twin NOC Keys:** `1–9`, `0`, `-`, or `[` / `]` to switch monitoring Views 1–11.
+=======
+# Digital-Twin-Vehicle
+>>>>>>> origin/main
